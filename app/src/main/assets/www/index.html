@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#EFE6D6">
+<title>Yeni Medya FM</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root{
+    --cream:#EFE6D6; --cream2:#E8DCC8; --face:#FCF3E4; --ink:#2B2521; --muted:#8C8073;
+    --coral:#F65A4A; --coral-d:#D9473A; --coral-dd:#B83A30;
+    --lcd:#1C2618; --lime:#C3F06A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:'Outfit',system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(120% 70% at 50% 0%,#F6EFE3 0%,var(--cream) 55%,var(--cream2) 100%);
+    min-height:100%;overflow-x:hidden;user-select:none;-webkit-user-select:none;
+  }
+  .page{max-width:430px;margin:0 auto;padding:30px 22px 34px;display:flex;flex-direction:column;align-items:center}
+
+  .kicker{display:flex;align-items:center;gap:10px;font-size:10.5px;font-weight:700;letter-spacing:.32em;color:#7E7366}
+  .kicker::before,.kicker::after{content:"";width:22px;height:1px;background:#B9AC9A}
+  .tagline{margin-top:8px;font-size:14px;font-weight:500;color:#4A413A}
+
+  /* ---------- radio ---------- */
+  .radio{position:relative;width:100%;margin-top:46px}
+  .antenna{position:absolute;right:38px;top:-86px;width:44px;height:100px;pointer-events:none}
+  .antenna .rod{position:absolute;left:24px;top:4px;width:5px;height:92px;border-radius:3px;
+    background:linear-gradient(90deg,#9C9C9C,#F2F2F2 45%,#A8A8A8);transform-origin:bottom center;transform:rotate(22deg)}
+  .antenna .rod::before{content:"";position:absolute;left:50%;top:-5px;width:8px;height:8px;margin-left:-4px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#fff,#AFAFAF)}
+  .antenna .base{position:absolute;left:12px;bottom:12px;width:26px;height:10px;border-radius:7px 7px 2px 2px;
+    background:linear-gradient(#E4E4E4,#A9A9A9)}
+
+  .body{position:relative;border-radius:34px;padding:11px 11px 0;
+    background:linear-gradient(180deg,#FF6F5E 0%,var(--coral) 40%,#EE5141 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.08),0 9px 0 var(--coral-dd),0 26px 40px rgba(130,64,40,.28)}
+  .side-tab{position:absolute;left:-6px;top:118px;width:7px;height:46px;border-radius:4px 0 0 4px;background:linear-gradient(90deg,#C9443A,#E5584A)}
+
+  .face{background:var(--face);border-radius:24px;padding:16px 17px 13px;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.04),0 2px 0 rgba(120,40,30,.18)}
+  .face-top{display:flex;justify-content:space-between;align-items:center;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.14em;color:#8E8275}
+  .dashes{display:flex;gap:4px}
+  .dashes i{width:9px;height:3px;border-radius:2px;background:#CDBFAC}
+
+  .grille{margin-top:11px;height:86px;border-radius:16px;
+    background:
+      radial-gradient(circle,#4B423B 0 2.3px,transparent 2.7px) 0 0/14.5px 14.5px,
+      linear-gradient(#EADFCB,#E3D6C0);
+    background-position:center,0 0;padding:9px 11px;
+    background-origin:content-box,border-box;background-clip:content-box,border-box;
+    box-shadow:inset 0 2px 5px rgba(90,70,50,.25),inset 0 -1px 0 rgba(255,255,255,.6)}
+
+  .brand-row{display:flex;justify-content:space-between;align-items:center;margin-top:15px}
+  .brand{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1}
+  .brand b{color:var(--coral);font-weight:800}
+  .sub{margin-top:5px;font-size:11px;font-weight:500;letter-spacing:.16em;color:var(--muted)}
+  .live{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1.5px solid #E7DACA;background:#FFF9EF;
+    font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#5A5048;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+  .live .dot{width:6px;height:6px;border-radius:50%;background:#BDB1A3}
+  .playing .live .dot{background:#F0453A;box-shadow:0 0 0 3px rgba(240,69,58,.18);animation:blink 1.6s infinite}
+  @keyframes blink{50%{opacity:.35}}
+
+  /* ---------- LCD ---------- */
+  .bezel{margin-top:13px;padding:6px;border-radius:13px;background:linear-gradient(#E9DDC8,#DCCDB4);
+    box-shadow:inset 0 1px 2px rgba(80,60,40,.25)}
+  .lcd{border-radius:8px;padding:10px 12px 8px;color:var(--lime);font-family:'Space Mono',monospace;
+    background:radial-gradient(120% 140% at 30% 20%,#27341F 0%,var(--lcd) 70%);
+    text-shadow:0 0 6px rgba(195,240,106,.35);box-shadow:inset 0 0 18px rgba(0,0,0,.55);overflow:hidden}
+  .lcd-row{display:flex;justify-content:space-between;align-items:center}
+  .lcd-status{font-size:10.5px;font-weight:700;letter-spacing:.06em}
+  .bars{display:flex;align-items:flex-end;gap:2px;height:10px}
+  .bars i{width:2.5px;background:var(--lime);border-radius:1px;opacity:.95}
+  .bars i:nth-child(1){height:3px}.bars i:nth-child(2){height:5px}.bars i:nth-child(3){height:7.5px}.bars i:nth-child(4){height:10px}
+  .loading .bars i{animation:sig 1s infinite}.loading .bars i:nth-child(2){animation-delay:.15s}.loading .bars i:nth-child(3){animation-delay:.3s}.loading .bars i:nth-child(4){animation-delay:.45s}
+  .error .bars i:not(:first-child){opacity:.18}
+  @keyframes sig{50%{opacity:.2}}
+
+  .title-wrap{margin-top:7px;overflow:hidden;white-space:nowrap;position:relative}
+  .title{display:inline-block;font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+  .title.scroll{animation:marquee var(--dur,12s) linear infinite;padding-right:0}
+  @keyframes marquee{0%,12%{transform:translateX(0)}100%{transform:translateX(var(--shift))}}
+  .artist-row{margin-top:3px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+  .artist{font-size:11.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .eq{display:flex;align-items:flex-end;gap:2px;height:16px;flex:none}
+  .eq i{width:3px;height:3px;background:var(--lime);border-radius:1px}
+  .playing .eq i{animation:eq .9s ease-in-out infinite alternate}
+  .playing .eq i:nth-child(1){animation-duration:.8s}.playing .eq i:nth-child(2){animation-duration:.55s}
+  .playing .eq i:nth-child(3){animation-duration:.95s}.playing .eq i:nth-child(4){animation-duration:.65s}.playing .eq i:nth-child(5){animation-duration:.75s}
+  @keyframes eq{0%{height:3px}100%{height:16px}}
+  .lcd-foot{margin-top:7px;padding-top:6px;border-top:1px solid rgba(195,240,106,.22);font-size:9.5px;letter-spacing:.06em;opacity:.8}
+
+  /* ---------- controls ---------- */
+  .controls{margin-top:16px;display:grid;grid-template-columns:1fr auto 1fr;align-items:start}
+  .ctl{display:flex;flex-direction:column;align-items:center;gap:7px}
+  .label{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#5E544B}
+  .label span{color:#9A8E80;font-weight:500;letter-spacing:.04em}
+
+  .knob-wrap{position:relative;width:62px;height:62px;touch-action:none;cursor:grab;margin-top:2px}
+  .knob-wrap svg{position:absolute;inset:0}
+  .knob{position:absolute;inset:11px;border-radius:50%;
+    background:radial-gradient(circle at 38% 32%,#5C5550 0%,#2C2724 55%,#1B1816 100%);
+    box-shadow:0 3px 6px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.25)}
+  .knob::after{content:"";position:absolute;left:50%;top:5px;width:3px;height:11px;margin-left:-1.5px;border-radius:2px;background:#F7EEE0}
+
+  .play-ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(#FFF6EA,#EBDDC9);box-shadow:0 4px 10px rgba(110,60,40,.22),inset 0 1px 0 #fff}
+  .play{width:66px;height:66px;border:none;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+    background:radial-gradient(circle at 40% 30%,#FF7A69 0%,var(--coral) 55%,#E24A3B 100%);
+    box-shadow:0 3px 0 var(--coral-dd),inset 0 2px 0 rgba(255,255,255,.3);transition:transform .08s}
+  .play:active{transform:translateY(2px);box-shadow:0 1px 0 var(--coral-dd),inset 0 2px 0 rgba(255,255,255,.3)}
+  .play svg{width:26px;height:26px;fill:#fff}
+  .play .i-pause,.playing .play .i-play,.loading .play .i-play{display:none}
+  .playing .play .i-pause,.loading .play .i-pause{display:block}
+  .loading .play{animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{50%{filter:brightness(1.12)}}
+
+  .share{width:44px;height:44px;margin-top:9px;border-radius:50%;border:none;display:grid;place-items:center;cursor:pointer;
+    background:linear-gradient(#FFF8EE,#EFE2CF);box-shadow:0 2px 5px rgba(100,60,40,.2),inset 0 1px 0 #fff}
+  .share:active{transform:translateY(1px)}
+  .share svg{width:18px;height:18px;stroke:#3A322C;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  .motto{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:10px;font-weight:500;letter-spacing:.2em;color:#8E8275}
+  .screw{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#E9DDCB,#C9BBA6);position:relative;flex:none}
+  .screw::after{content:"";position:absolute;left:2px;right:2px;top:4.5px;height:1px;background:#9F907C}
+
+  /* ---------- recent ---------- */
+  .recent{padding:15px 18px 17px;color:#FFF3E6}
+  .recent-head{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:none;color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .recent-head .l{display:flex;align-items:center;gap:8px}
+  .recent-head svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .chev{transition:transform .25s}
+  .open .chev{transform:rotate(180deg)}
+  .recent-list{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+  .open .recent-list{grid-template-rows:1fr}
+  .recent-list>div{overflow:hidden}
+  .recent ul{list-style:none;padding-top:10px}
+  .recent li{display:flex;gap:11px;align-items:baseline;padding:8px 0;border-top:1px solid rgba(255,243,230,.22)}
+  .recent li time{font-family:'Space Mono',monospace;font-size:10.5px;opacity:.8;flex:none}
+  .recent li .t{font-size:13px;font-weight:700;line-height:1.25}
+  .recent li .a{font-size:11.5px;opacity:.85}
+  .recent .empty{font-size:12px;opacity:.85;padding-top:10px}
+
+  .foot{margin-top:30px;text-align:center}
+  .foot p{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:#6F655A}
+  .foot p::before{content:"";width:5px;height:5px;border-radius:50%;background:#A79A89}
+  .foot small{display:block;margin-top:9px;font-size:10px;font-weight:700;letter-spacing:.26em;color:#5E544B}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:#2B2521;color:#FCF3E4;
+    padding:10px 16px;border-radius:999px;font-size:12.5px;transition:all .25s;pointer-events:none}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<main class="page" id="app">
+  <div class="kicker">KAMPÜSÜN SESİ</div>
+  <div class="tagline">Frekansımız aynı.</div>
+
+  <section class="radio">
+    <div class="antenna" aria-hidden="true"><div class="rod"></div><div class="base"></div></div>
+    <div class="body">
+      <div class="side-tab"></div>
+      <div class="face">
+        <div class="face-top"><span>YM — 01</span><span class="dashes"><i></i><i></i><i></i></span></div>
+        <div class="grille" aria-hidden="true"></div>
+
+        <div class="brand-row">
+          <div>
+            <div class="brand">YENİ MEDYA <b>FM</b></div>
+            <div class="sub">Online Radyo</div>
+          </div>
+          <div class="live"><span class="dot"></span>CANLI</div>
+        </div>
+
+        <div class="bezel">
+          <div class="lcd" aria-live="polite">
+            <div class="lcd-row"><span class="lcd-status" id="status">HAZIR</span><span class="bars"><i></i><i></i><i></i><i></i></span></div>
+            <div class="title-wrap"><span class="title" id="title">Yeni Medya FM</span></div>
+            <div class="artist-row"><span class="artist" id="artist">Online Radyo</span><span class="eq"><i></i><i></i><i></i><i></i><i></i></span></div>
+            <div class="lcd-row lcd-foot"><span>İNTERNET RADYOSU</span><span>STEREO</span></div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="ctl">
+            <div class="knob-wrap" id="knob" role="slider" tabindex="0" aria-label="Ses" aria-valuemin="0" aria-valuemax="100" aria-valuenow="78">
+              <svg viewBox="0 0 62 62" id="ticks"></svg>
+              <div class="knob" id="knobCap"></div>
+            </div>
+            <div class="label">SES <span id="vol">78</span></div>
+          </div>
+          <div class="ctl">
+            <div class="play-ring">
+              <button class="play" id="play" aria-label="Dinle">
+                <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+                <svg class="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
+              </button>
+            </div>
+            <div class="label" id="playLabel">DİNLE</div>
+          </div>
+          <div class="ctl">
+            <button class="share" id="share" aria-label="Paylaş">
+              <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5"/></svg>
+            </button>
+            <div class="label">PAYLAŞ</div>
+          </div>
+        </div>
+
+        <div class="motto"><span class="screw"></span>ÖZGÜR SESLER, TEK FREKANS.<span class="screw"></span></div>
+      </div>
+
+      <div class="recent" id="recent">
+        <button class="recent-head" id="recentToggle" aria-expanded="false">
+          <span class="l"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7.5V12l3 2"/></svg>Az önce çalanlar</span>
+          <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="recent-list"><div><ul id="recentList"></ul><div class="empty" id="recentEmpty">Yayın başladığında çalan şarkılar burada görünecek.</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>Biraz müzik, biraz kampüs, hep sen.</p>
+    <small>ÖĞRENCİLERDEN, HERKESE.</small>
+  </footer>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var STREAM = 'https://stream.zeno.fm/fehl0wb907xuv';
+  var META = 'https://api.zeno.fm/mounts/metadata/subscribe/fehl0wb907xuv';
+  var LISTEN = 'https://zeno.fm/player/yenimedya';
+  var native = window.AndroidRadio || null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var app = $('app');
+  var state = 'idle';
+  var volume = 78;
+  var current = { title: 'Yeni Medya FM', artist: 'Online Radyo' };
+  var lastRaw = '';
+  var recent = [];
+
+  function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function load(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+
+  /* ---------- UI ---------- */
+  var STATUS = { idle: 'HAZIR', loading: 'BAĞLANIYOR…', playing: 'CANLI YAYIN', error: 'BAĞLANTI YOK' };
+  function setState(s) {
+    state = s;
+    app.classList.toggle('playing', s === 'playing');
+    app.classList.toggle('loading', s === 'loading');
+    app.classList.toggle('error', s === 'error');
+    $('status').textContent = STATUS[s] || 'HAZIR';
+    var on = s === 'playing' || s === 'loading';
+    $('playLabel').textContent = on ? 'DURAKLAT' : 'DİNLE';
+    $('play').setAttribute('aria-label', on ? 'Duraklat' : 'Dinle');
+  }
+
+  function fitTitle() {
+    var el = $('title'), wrap = el.parentNode;
+    el.classList.remove('scroll');
+    el.textContent = current.title;
+    var over = el.scrollWidth - wrap.clientWidth;
+    if (over > 4) {
+      el.textContent = current.title + '   •   ' + current.title;
+      var shift = (el.scrollWidth + 0) / 2 + 0;
+      el.style.setProperty('--shift', '-' + shift + 'px');
+      el.style.setProperty('--dur', Math.max(8, shift / 28) + 's');
+      el.classList.add('scroll');
+    }
+  }
+
+  function parse(raw) {
+    var i = raw.indexOf(' - ');
+    if (i > 0) return { artist: raw.slice(0, i).trim(), title: raw.slice(i + 3).trim() };
+    return { artist: 'Yeni Medya FM', title: raw };
+  }
+
+  function hhmm() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+
+  function setTrack(raw) {
+    raw = (raw || '').trim();
+    if (!raw || raw === lastRaw) return;
+    if (lastRaw && current.title) {
+      recent.unshift({ title: current.title, artist: current.artist, time: current.time || '' });
+      recent = recent.slice(0, 12);
+      store('ymfm.recent', recent);
+    }
+    lastRaw = raw;
+    var p = parse(raw);
+    current = { title: p.title, artist: p.artist, time: hhmm() };
+    $('artist').textContent = p.artist;
+    fitTitle();
+    renderRecent();
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function renderRecent() {
+    var ul = $('recentList');
+    ul.innerHTML = recent.map(function (r) {
+      return '<li><time>' + esc(r.time) + '</time><div><div class="t">' + esc(r.title) + '</div><div class="a">' + esc(r.artist) + '</div></div></li>';
+    }).join('');
+    $('recentEmpty').style.display = recent.length ? 'none' : 'block';
+  }
+
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------- volume knob ---------- */
+  (function ticks() {
+    var svg = $('ticks'), html = '';
+    for (var i = 0; i <= 10; i++) {
+      var a = (-135 + i * 27) * Math.PI / 180, r1 = 27, r2 = i % 5 === 0 ? 31 : 30;
+      html += '<line x1="' + (31 + r1 * Math.sin(a)).toFixed(2) + '" y1="' + (31 - r1 * Math.cos(a)).toFixed(2) +
+              '" x2="' + (31 + r2 * Math.sin(a)).toFixed(2) + '" y2="' + (31 - r2 * Math.cos(a)).toFixed(2) +
+              '" stroke="#3A322C" stroke-width="1.6" stroke-linecap="round"/>';
+    }
+    svg.innerHTML = html;
+  })();
+
+  function setVolume(v, silent) {
+    volume = Math.max(0, Math.min(100, Math.round(v)));
+    $('vol').textContent = volume;
+    $('knobCap').style.transform = 'rotate(' + (-135 + volume * 2.7) + 'deg)';
+    $('knob').setAttribute('aria-valuenow', volume);
+    if (native) { try { native.setVolume(volume / 100); } catch (e) {} }
+    else if (audio) audio.volume = volume / 100;
+    if (!silent) store('ymfm.vol', volume);
+  }
+
+  (function knobDrag() {
+    var k = $('knob'), last = null, acc = 0;
+    function ang(e) {
+      var r = k.getBoundingClientRect();
+      return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
+    }
+    k.addEventListener('pointerdown', function (e) { k.setPointerCapture(e.pointerId); last = ang(e); acc = volume; e.preventDefault(); });
+    k.addEventListener('pointermove', function (e) {
+      if (last === null) return;
+      var a = ang(e), d = a - last;
+      if (d > 180) d -= 360; if (d < -180) d += 360;
+      last = a; acc = Math.max(0, Math.min(100, acc + d / 2.7));
+      setVolume(acc);
+    });
+    function end() { last = null; }
+    k.addEventListener('pointerup', end); k.addEventListener('pointercancel', end);
+    k.addEventListener('wheel', function (e) { e.preventDefault(); setVolume(volume - Math.sign(e.deltaY) * 4); }, { passive: false });
+    k.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') setVolume(volume + 5);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') setVolume(volume - 5);
+    });
+  })();
+
+  /* ---------- playback: Android (native) or browser fallback ---------- */
+  var audio = null, es = null;
+
+  function browserMeta() {
+    if (native || es || !('EventSource' in window)) return;
+    es = new EventSource(META);
+    es.onmessage = function (ev) {
+      try { var d = JSON.parse(ev.data); setTrack(d.streamTitle || d.StreamTitle); } catch (e) {}
+    };
+  }
+
+  function play() {
+    if (native) { native.play(); return; }
+    if (!audio) {
+      audio = new Audio();
+      audio.preload = 'none';
+      audio.addEventListener('playing', function () { setState('playing'); });
+      audio.addEventListener('waiting', function () { setState('loading'); });
+      audio.addEventListener('error', function () { if (state !== 'idle') setState('error'); });
+    }
+    audio.volume = volume / 100;
+    audio.src = STREAM + '?t=' + Date.now();
+    setState('loading');
+    audio.play().catch(function () { setState('error'); });
+  }
+  function pause() {
+    if (native) { native.pause(); return; }
+    if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); }
+    setState('idle');
+  }
+
+  $('play').addEventListener('click', function () {
+    if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+    (state === 'playing' || state === 'loading') ? pause() : play();
+  });
+
+  $('share').addEventListener('click', function () {
+    var text = lastRaw
+      ? 'Yeni Medya FM’de şimdi: ' + current.title + ' — ' + current.artist + '. Sen de dinle: ' + LISTEN
+      : 'Yeni Medya FM, kampüsün sesi. Sen de dinle: ' + LISTEN;
+    if (native) { native.share(text); return; }
+    if (navigator.share) { navigator.share({ title: 'Yeni Medya FM', text: text }).catch(function () {}); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('Bağlantı kopyalandı'); });
+  });
+
+  $('recentToggle').addEventListener('click', function () {
+    var r = $('recent'), open = !r.classList.contains('open');
+    r.classList.toggle('open', open);
+    this.setAttribute('aria-expanded', open);
+  });
+
+  /* native → web */
+  window.YMFM = {
+    onState: function (s) { setState(s); },
+    onTrack: function (raw) { setTrack(raw); }
+  };
+
+  /* ---------- init ---------- */
+  recent = load('ymfm.recent', []);
+  renderRecent();
+  setVolume(load('ymfm.vol', 78), true);
+  if (native) {
+    try {
+      var s = JSON.parse(native.getState());
+      if (s.track) setTrack(s.track);
+      setState(s.status || 'idle');
+    } catch (e) { setState('idle'); }
+  } else {
+    setState('idle');
+    browserMeta();
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
+  window.addEventListener('resize', fitTitle);
+})();
+</script>
+</body>
+</html>
