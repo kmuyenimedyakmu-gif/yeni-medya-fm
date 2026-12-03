@@ -1,0 +1,15 @@
+{
+  "name": "Yeni Medya FM",
+  "short_name": "Yeni Medya FM",
+  "description": "Kampüsün sesi. KMÜ Yeni Medya ve İletişim öğrenci radyosu.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EFE6D6",
+  "theme_color": "#EFE6D6",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
