@@ -548,6 +548,13 @@
       g.classList.add('has-art');
       delete cardCache['song|' + lastRaw];
     };
+    im.onerror = function () {
+      // izinli yükleme olmazsa kapağı yine de göster (paylaşım kartı o zaman kapaksız çizilir)
+      if (im.retried) return;
+      im.retried = true;
+      im.removeAttribute('crossorigin');
+      im.src = u + (u.indexOf('?') < 0 ? '?' : '&') + 'nc=1';
+    };
     im.src = u;
   }
   /* eski kayıtlara sessizce kapak ekle */
