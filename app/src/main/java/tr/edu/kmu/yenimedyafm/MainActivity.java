@@ -59,6 +59,9 @@ public class MainActivity extends Activity implements RadioState.Listener {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
+        // Sayfa cihazdaki dosyalardan açıldığı için Android dış adreslere istekleri varsayılan olarak engeller.
+        // Kapak araması (Apple Music kataloğu) ve Stüdyoya yaz (Google Form) bu izinle çalışır.
+        s.setAllowUniversalAccessFromFileURLs(true);
 
         web.addJavascriptInterface(new Bridge(), "AndroidRadio");
         web.setWebViewClient(new WebViewClient() {
