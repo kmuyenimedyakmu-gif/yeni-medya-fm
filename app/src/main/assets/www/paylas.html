@@ -36,6 +36,15 @@
     animation:rise .6s cubic-bezier(.2,.9,.25,1) both}
   @keyframes rise{from{opacity:0;transform:translateY(24px) rotate(-1.5deg)}}
   .face{background:var(--face);border-radius:22px;padding:16px 16px 14px}
+  .s-top{display:flex;align-items:center;gap:12px}
+  .cover{width:0;height:64px;border-radius:12px;object-fit:cover;opacity:0;transition:all .5s cubic-bezier(.2,1.2,.4,1);
+    box-shadow:0 6px 14px rgba(60,30,20,.28),0 0 0 1px rgba(0,0,0,.05);transform:rotate(-4deg)}
+  .cover.on{width:64px;opacity:1}
+  .s-top .sub{font-size:12.5px;color:#7E7366;margin-top:4px}
+  .live-row{display:flex;align-items:center;gap:10px;margin-top:6px}
+  .live-cover{width:0;height:40px;border-radius:8px;object-fit:cover;opacity:0;transition:all .4s ease;box-shadow:0 3px 8px rgba(60,30,20,.22)}
+  .live-cover.on{width:40px;opacity:1}
+  .live-row .live-t{margin-top:0}
   .tag{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.12em;color:#7E7366}
   .tag i{width:7px;height:7px;border-radius:50%;background:var(--coral);animation:blink 1.6s infinite}
   @keyframes blink{50%{opacity:.3}}
@@ -91,7 +100,7 @@
 
   <section class="card" id="card">
     <div class="face">
-      <span class="tag"><i></i><span id="tagText">PAYLAŞILAN ŞARKI</span></span>
+      <div class="s-top"><img class="cover" id="sCover" alt=""><div><span class="tag"><i></i><span id="tagText">PAYLAŞILAN ŞARKI</span></span><div class="sub">Yeni Medya FM seçkisinden</div></div></div>
       <div class="bezel"><div class="lcd">
         <small><span id="lcdLabel">YENİ MEDYA FM'DE ÇALDI</span><span>♫</span></small>
         <div class="t" id="sTitle">Yeni Medya FM</div>
@@ -113,8 +122,8 @@
     </button></div>
     <div>
       <div class="live-l" id="liveL">ŞU AN YAYINDA</div>
-      <div class="live-t" id="liveT">Yeni Medya FM</div>
-      <div class="live-a" id="liveA">Kampüsün sesi</div>
+      <div class="live-row"><img class="live-cover" id="liveCover" alt=""><div><div class="live-t" id="liveT">Yeni Medya FM</div>
+      <div class="live-a" id="liveA">Kampüsün sesi</div></div></div>
       <div class="eq"><i></i><i></i><i></i><i></i></div>
     </div>
   </section>
@@ -139,6 +148,28 @@
   var META = 'https://api.zeno.fm/mounts/metadata/subscribe/fehl0wb907xuv';
   var $ = function (id) { return document.getElementById(id); };
   var q = new URLSearchParams(location.search);
+  function norm(x) { return String(x || '').toLowerCase().replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function cleanTitle(t) { return String(t || '').replace(/\s*[\(\[][^\)\]]*[\)\]]/g, ' ').replace(/\s+-\s+.*$/, '').trim(); }
+  function findArt(artist, t) {
+    if (!artist || !t || /yeni medya/i.test(artist + ' ' + t)) return Promise.resolve('');
+    var term = encodeURIComponent(artist + ' ' + cleanTitle(t)), na = norm(artist), nt = norm(cleanTitle(t)).split(' ').slice(0, 3).join(' ');
+    function ask(cc) {
+      return fetch('https://itunes.apple.com/search?media=music&entity=song&limit=8&country=' + cc + '&term=' + term).then(function (r) { return r.json(); }).then(function (j) {
+        var best = null, bs = 0;
+        (j.results || []).forEach(function (r) {
+          var ra = norm(r.artistName), rt = norm(r.trackName), sc = 0;
+          if (!r.artworkUrl100) return;
+          if (ra === na) sc += 3; else if (ra && na && (ra.indexOf(na) >= 0 || na.indexOf(ra) >= 0)) sc += 2; else return;
+          if (rt.indexOf(nt) === 0) sc += 2; else if (rt.indexOf(nt) >= 0) sc += 1;
+          if (/remix|live|karaoke|instrumental|cover/.test(rt)) sc -= 1;
+          if (sc > bs) { bs = sc; best = r; }
+        });
+        return best && bs >= 3 ? best.artworkUrl100.replace('100x100bb', '600x600bb') : '';
+      });
+    }
+    return ask('US').then(function (u) { return u || ask('TR'); }).catch(function () { return ''; });
+  }
+  function setCover(img, u) { if (u) { img.onload = function () { img.classList.add('on'); }; img.src = u; } else { img.classList.remove('on'); } }
   var title = (q.get('s') || '').trim().slice(0, 160);
   var artist = (q.get('a') || '').trim().slice(0, 120);
 
@@ -150,6 +181,7 @@
     $('fSpotify').href = 'https://open.spotify.com/search/' + term;
     $('fYoutube').href = 'https://www.youtube.com/results?search_query=' + term;
     $('fApple').href = 'https://music.apple.com/search?term=' + term;
+    findArt(artist, title).then(function (u) { setCover($('sCover'), u); });
   } else {
     $('lead').textContent = 'Kampüsün sesi yayında. Tek dokunuşla dinlemeye başla.';
     $('card').style.display = 'none';
@@ -178,6 +210,8 @@
     var i = raw.indexOf(' - ');
     var t = i > 0 ? raw.slice(i + 3) : raw, a = i > 0 ? raw.slice(0, i) : 'Yeni Medya FM';
     $('liveT').textContent = t; $('liveA').textContent = a;
+    var tok = raw; nowPlaying.last = raw;
+    findArt(a, t).then(function (u) { if (nowPlaying.last === tok) setCover($('liveCover'), u); });
     if (title && t.toLowerCase() === title.toLowerCase()) {
       $('lcdLabel').textContent = 'ŞU AN ÇALIYOR!';
       $('cardFoot').textContent = 'Şanslısın, bu şarkı şu an radyoda çalıyor. Hemen dinle 👇';

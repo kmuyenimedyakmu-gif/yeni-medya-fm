@@ -62,6 +62,19 @@
     background-position:center,0 0;padding:9px 11px;
     background-origin:content-box,border-box;background-clip:content-box,border-box;
     box-shadow:inset 0 2px 5px rgba(90,70,50,.25),inset 0 -1px 0 rgba(255,255,255,.6)}
+  .grille{position:relative;overflow:hidden}
+  .grille::before{content:"";position:absolute;inset:-20px;background:var(--art) center/cover no-repeat;filter:blur(16px) saturate(1.35);
+    opacity:0;transition:opacity .8s ease}
+  .grille.has-art{background:linear-gradient(#EADFCB,#E3D6C0);padding:0}
+  .grille.has-art::before{opacity:.62}
+  .grille.has-art::after{content:"";position:absolute;top:9px;bottom:9px;left:90px;right:11px;
+    background:radial-gradient(circle,rgba(43,37,33,.78) 0 2.3px,transparent 2.7px) center/14.5px 14.5px}
+  .g-art{position:absolute;left:9px;top:9px;width:68px;height:68px;border-radius:10px;object-fit:cover;z-index:1;
+    box-shadow:0 4px 12px rgba(40,25,15,.35),0 0 0 1px rgba(255,255,255,.35);opacity:0;transform:scale(.85) rotate(-4deg);
+    transition:opacity .5s ease,transform .6s cubic-bezier(.2,1.3,.4,1)}
+  .has-art .g-art{opacity:1;transform:none}
+  .playing .has-art .g-art{animation:breathe 3.2s ease-in-out infinite}
+  @keyframes breathe{50%{box-shadow:0 6px 18px rgba(40,25,15,.42),0 0 0 1px rgba(255,255,255,.45)}}
 
   .brand-row{display:flex;justify-content:space-between;align-items:center;margin-top:15px}
   .brand{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1}
@@ -153,6 +166,12 @@
   .recent li .a{font-size:11.5px;opacity:.85}
   .recent .empty{font-size:12px;opacity:.85;padding-top:10px;line-height:1.4}
   .recent li>div{flex:1;min-width:0}
+  .recent li{align-items:center}
+  .thumb{width:40px;height:40px;flex:none;border-radius:8px;overflow:hidden;display:grid;place-items:center;
+    background:rgba(255,243,230,.16);box-shadow:0 2px 6px rgba(0,0,0,.16)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb svg{width:17px;height:17px;fill:none;stroke:#FFF3E6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+  .recent li .a time{font-family:'Space Mono',monospace;font-size:10px;opacity:.75;margin-left:4px}
   .tabs{display:flex;gap:6px;padding-top:12px}
   .tab{border:none;cursor:pointer;font:inherit;font-size:11.5px;font-weight:700;letter-spacing:.04em;color:#FFF3E6;
     background:rgba(255,243,230,.14);padding:6px 11px;border-radius:999px;display:flex;align-items:center;gap:6px}
@@ -259,7 +278,7 @@
       <div class="side-tab"></div>
       <div class="face">
         <div class="face-top"><span>YM — 01</span><span class="dashes"><i></i><i></i><i></i></span></div>
-        <div class="grille" aria-hidden="true"></div>
+        <div class="grille" id="grille" aria-hidden="true"><img class="g-art" id="gArt" alt=""></div>
 
         <div class="brand-row">
           <div>
@@ -423,7 +442,7 @@
         title: current.title,
         artist: current.artist,
         album: 'Yeni Medya FM · Online Radyo',
-        artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
+        artwork: current.art ? [{ src: current.art, sizes: '600x600', type: 'image/jpeg' }] : [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
       });
       navigator.mediaSession.playbackState = (state === 'playing' || state === 'loading') ? 'playing' : 'paused';
     } catch (e) {}
@@ -455,17 +474,91 @@
     raw = (raw || '').trim();
     if (!raw || raw === lastRaw) return;
     if (lastRaw && current.title) {
-      recent.unshift({ title: current.title, artist: current.artist, time: current.time || '' });
+      recent.unshift({ title: current.title, artist: current.artist, time: current.time || '', art: current.art || '' });
       recent = recent.slice(0, 12);
       store('ymfm.recent', recent);
     }
     lastRaw = raw;
     var p = parse(raw);
-    current = { title: p.title, artist: p.artist, time: hhmm() };
+    current = { title: p.title, artist: p.artist, time: hhmm(), art: '' };
     $('artist').textContent = p.artist;
     fitTitle();
     renderRecent();
+    showArt('');
     updateMediaSession();
+    var token = raw;
+    findArt(p.artist, p.title).then(function (u) {
+      if (lastRaw !== token) return;
+      current.art = u || '';
+      showArt(current.art);
+      updateMediaSession();
+      if (native && native.setArtwork) { try { native.setArtwork(current.art); } catch (e) {} }
+    });
+  }
+
+  /* ---------- kapak: sanatçı ve şarkı adından Apple Music kataloğunda arar ---------- */
+  var artCache = load('ymfm.art', {});
+  var artImg = null;
+  function norm(s) {
+    return String(s || '').toLowerCase().replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function cleanTitle(t) { return String(t || '').replace(/\s*[\(\[][^\)\]]*[\)\]]/g, ' ').replace(/\s+-\s+.*$/, '').trim(); }
+  function pickArt(results, artist, title) {
+    var na = norm(artist), nt = norm(cleanTitle(title)).split(' ').slice(0, 3).join(' '), best = null, bs = 0;
+    var wantAlt = /remix|live|canli/.test(norm(title));
+    for (var i = 0; i < results.length; i++) {
+      var r = results[i], ra = norm(r.artistName), rt = norm(r.trackName), sc = 0;
+      if (!r.artworkUrl100) continue;
+      if (ra === na) sc += 3; else if (ra && na && (ra.indexOf(na) >= 0 || na.indexOf(ra) >= 0)) sc += 2; else continue;
+      if (rt.indexOf(nt) === 0) sc += 2; else if (rt.indexOf(nt) >= 0) sc += 1;
+      if (!wantAlt && /remix|live|karaoke|instrumental|cover/.test(rt)) sc -= 1;
+      if (sc > bs) { bs = sc; best = r; }
+    }
+    return best && bs >= 3 ? best.artworkUrl100.replace('100x100bb', '600x600bb') : '';
+  }
+  function findArt(artist, title) {
+    if (!artist || !title || /yeni medya/i.test(artist + ' ' + title)) return Promise.resolve('');
+    var key = norm(artist) + '|' + norm(cleanTitle(title));
+    if (Object.prototype.hasOwnProperty.call(artCache, key)) return Promise.resolve(artCache[key]);
+    var term = encodeURIComponent(artist + ' ' + cleanTitle(title));
+    function ask(country) {
+      return fetch('https://itunes.apple.com/search?media=music&entity=song&limit=8&country=' + country + '&term=' + term)
+        .then(function (r) { return r.json(); })
+        .then(function (j) { return pickArt(j.results || [], artist, title); });
+    }
+    return ask('US').then(function (u) { return u || ask('TR'); }).then(function (u) {
+      artCache[key] = u;
+      var keys = Object.keys(artCache);
+      if (keys.length > 300) delete artCache[keys[0]];
+      store('ymfm.art', artCache);
+      return u;
+    }, function () { return ''; });
+  }
+  function showArt(u) {
+    var g = $('grille'), img = $('gArt');
+    if (!u) { g.classList.remove('has-art'); artImg = null; return; }
+    var im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = function () {
+      if (current.art !== u) return;
+      artImg = im;
+      img.src = u;
+      g.style.setProperty('--art', 'url("' + u + '")');
+      g.classList.add('has-art');
+      delete cardCache['song|' + lastRaw];
+    };
+    im.src = u;
+  }
+  /* eski kayıtlara sessizce kapak ekle */
+  function backfillArt() {
+    var todo = recent.concat(favs).filter(function (s) { return s.art === undefined; });
+    var i = 0;
+    (function next() {
+      if (i >= todo.length) { store('ymfm.recent', recent); store('ymfm.favs', favs); renderRecent(); return; }
+      var s = todo[i++];
+      findArt(s.artist, s.title).then(function (u) { s.art = u || ''; setTimeout(next, 250); });
+    })();
   }
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -474,6 +567,7 @@
   var tab = 'recent';
   var HEART = '<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8.2 3.4 4.8 6.8 4.8c2 0 3.4 1.1 5.2 3.1 1.8-2 3.2-3.1 5.2-3.1 3.4 0 5.3 3.4 4.1 6.5-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
 
+  var NOTE = '<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>';
   function songKey(s) { return (s.artist + '|' + s.title).toLowerCase(); }
   function favIndex(s) {
     var k = songKey(s);
@@ -483,7 +577,8 @@
 
   function row(s, time, idx, list) {
     var on = favIndex(s) >= 0;
-    return '<li>' + (time ? '<time>' + esc(time) + '</time>' : '') + '<div><div class="t">' + esc(s.title) + '</div><div class="a">' + esc(s.artist) + '</div></div>' +
+    return '<li><span class="thumb">' + (s.art ? '<img src="' + esc(s.art) + '" alt="" loading="lazy">' : NOTE) + '</span>' +
+      '<div><div class="t">' + esc(s.title) + '</div><div class="a">' + esc(s.artist) + (time ? '<time>· ' + esc(time) + '</time>' : '') + '</div></div>' +
       '<button class="heart' + (on ? ' on' : '') + '" data-list="' + list + '" data-i="' + idx + '" aria-pressed="' + on + '" aria-label="' +
       (on ? 'Sevdiklerimden çıkar' : 'Sevdiklerime ekle') + '">' + HEART + '</button></li>';
   }
@@ -507,7 +602,7 @@
 
   function toggleFav(s) {
     var i = favIndex(s), added = i < 0;
-    if (added) favs.unshift({ title: s.title, artist: s.artist, time: s.time || '' });
+    if (added) favs.unshift({ title: s.title, artist: s.artist, time: s.time || '', art: s.art || '' });
     else favs.splice(i, 1);
     favs = favs.slice(0, 300);
     store('ymfm.favs', favs);
@@ -668,7 +763,7 @@
   }
 
   /* 1080×1920 hikâye kartı: radyonun kendisi, ekranında paylaşılan şarkı */
-  function drawCard(mode) {
+  function drawCard(mode, noArt) {
     var song = mode === 'song' && lastRaw;
     var key = song ? 'song|' + lastRaw : 'radio';
     if (cardCache[key]) return cardCache[key];
@@ -692,10 +787,15 @@
     c.fillStyle = '#FCF3E4'; rr(c, 142, 412, 796, 900, 70); c.fill();
     c.fillStyle = '#8E8275'; c.textAlign = 'left'; c.font = '700 28px "Space Mono"'; spacing(c, 4); c.fillText('YM — 01', 200, 486);
     c.fillStyle = '#CDBFAC'; for (var d = 0; d < 3; d++) { rr(c, 790 + d * 34, 470, 26, 8, 4); c.fill(); }
-    // hoparlör
+    // hoparlör (çalan şarkının kapağı varsa ızgaranın içinde)
     c.fillStyle = '#E6D9C3'; rr(c, 196, 520, 688, 230, 44); c.fill();
+    var withArt = song && artImg && !noArt, gx0 = 0;
+    if (withArt) {
+      c.save(); rr(c, 222, 546, 178, 178, 24); c.clip(); c.drawImage(artImg, 222, 546, 178, 178); c.restore();
+      gx0 = 6;
+    }
     c.fillStyle = '#4B423B';
-    for (var gy = 0; gy < 5; gy++) for (var gx = 0; gx < 17; gx++) { c.beginPath(); c.arc(246 + gx * 37, 568 + gy * 34, 6, 0, 7); c.fill(); }
+    for (var gy = 0; gy < 5; gy++) for (var gx = gx0; gx < 17; gx++) { c.beginPath(); c.arc(246 + gx * 37, 568 + gy * 34, 6, 0, 7); c.fill(); }
     // marka
     spacing(c, -1); c.font = '800 70px Outfit'; c.fillStyle = '#2B2521'; c.fillText('YENİ MEDYA', 196, 852);
     var bw = c.measureText('YENİ MEDYA ').width; c.fillStyle = '#F65A4A'; c.fillText('FM', 196 + bw, 852);
@@ -720,7 +820,8 @@
     c.font = '500 30px Outfit'; c.globalAlpha = .9; c.fillText('kmuyenimedyakmu-gif.github.io/yeni-medya-fm', 540, 1474); c.globalAlpha = 1;
     c.fillStyle = '#7E7366'; spacing(c, 8); c.font = '500 28px Outfit'; c.fillText('ÖZGÜR SESLER, TEK FREKANS.', 540, 1700);
     spacing(c, 4); c.font = '700 26px Outfit'; c.fillStyle = '#5E544B'; c.fillText('ÖĞRENCİLERDEN, HERKESE.', 540, 1752);
-    var url = cv.toDataURL('image/png');
+    var url;
+    try { url = cv.toDataURL('image/png'); } catch (e) { return drawCard(mode, true); }
     cardCache[key] = url;
     return url;
   }
@@ -900,6 +1001,7 @@
   recent = load('ymfm.recent', []);
   favs = load('ymfm.favs', []);
   renderRecent();
+  setTimeout(backfillArt, 1500);
   setVolume(load('ymfm.vol', 78), true);
   if (native) {
     try {

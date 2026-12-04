@@ -27,6 +27,10 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
 
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
 /** Canlı yayını arka planda çalan, bildirim ve kilit ekranı denetimlerini sağlayan servis. */
 public class RadioService extends Service implements RadioState.Listener,
         MediaPlayer.OnPreparedListener, MediaPlayer.OnErrorListener,
@@ -44,6 +48,7 @@ public class RadioService extends Service implements RadioState.Listener,
     private static final int MAX_RETRIES = 8;
 
     private static RadioService instance;
+    private static volatile String artUrl = "";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable retryRunnable = this::preparePlayer;
@@ -55,6 +60,7 @@ public class RadioService extends Service implements RadioState.Listener,
     private AudioAttributes audioAttributes;
     private WifiManager.WifiLock wifiLock;
     private Bitmap artwork;
+    private Bitmap trackArt;
 
     private boolean wantPlaying;
     private boolean resumeOnFocusGain;
@@ -73,6 +79,48 @@ public class RadioService extends Service implements RadioState.Listener,
 
     static void applyVolume() {
         if (instance != null) instance.updateVolume();
+    }
+
+    /** Sayfanın bulduğu kapak adresi; boşsa radyonun kendi görseli kullanılır. */
+    static void applyArtwork(String url) {
+        artUrl = url == null ? "" : url.trim();
+        if (instance != null) instance.loadArtwork(artUrl);
+    }
+
+    private void loadArtwork(final String url) {
+        if (url.isEmpty() || !url.startsWith("https://")) {
+            trackArt = null;
+            updateSession();
+            postNotification();
+            return;
+        }
+        new Thread(() -> {
+            Bitmap b = null;
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL(url).openConnection();
+                c.setConnectTimeout(10000);
+                c.setReadTimeout(15000);
+                try (InputStream in = c.getInputStream()) {
+                    b = BitmapFactory.decodeStream(in);
+                }
+            } catch (Exception ignored) {
+                // kapak alınamadı, varsayılan görsel kalır
+            } finally {
+                if (c != null) c.disconnect();
+            }
+            final Bitmap bmp = b;
+            handler.post(() -> {
+                if (!url.equals(artUrl) || session == null) return;
+                trackArt = bmp;
+                updateSession();
+                postNotification();
+            });
+        }, "ymfm-artwork").start();
+    }
+
+    private Bitmap currentArt() {
+        return trackArt != null ? trackArt : artwork;
     }
 
     @Override
@@ -117,6 +165,7 @@ public class RadioService extends Service implements RadioState.Listener,
         RadioState.addListener(this);
         MetadataClient.acquire();
         updateSession();
+        if (!artUrl.isEmpty()) loadArtwork(artUrl);
     }
 
     @Override
@@ -311,6 +360,9 @@ public class RadioService extends Service implements RadioState.Listener,
 
     @Override
     public void onTrackChanged(String rawTitle) {
+        // Yeni şarkının kapağı sayfadan gelene kadar radyonun kendi görseli görünür.
+        trackArt = null;
+        artUrl = "";
         updateSession();
         postNotification();
     }
@@ -332,7 +384,8 @@ public class RadioService extends Service implements RadioState.Listener,
                 .putString(MediaMetadata.METADATA_KEY_TITLE, t[0])
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, t[1])
                 .putString(MediaMetadata.METADATA_KEY_ALBUM, "Yeni Medya FM · Online Radyo");
-        if (artwork != null) meta.putBitmap(MediaMetadata.METADATA_KEY_ART, artwork);
+        Bitmap art = currentArt();
+        if (art != null) meta.putBitmap(MediaMetadata.METADATA_KEY_ART, art);
         session.setMetadata(meta.build());
     }
 
@@ -371,7 +424,8 @@ public class RadioService extends Service implements RadioState.Listener,
                 .setStyle(new Notification.MediaStyle()
                         .setMediaSession(session.getSessionToken())
                         .setShowActionsInCompactView(0, 1));
-        if (artwork != null) b.setLargeIcon(artwork);
+        Bitmap art = currentArt();
+        if (art != null) b.setLargeIcon(art);
         if (Build.VERSION.SDK_INT >= 31) {
             b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
         }

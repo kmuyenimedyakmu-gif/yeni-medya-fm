@@ -204,6 +204,11 @@ public class MainActivity extends Activity implements RadioState.Listener {
         }
 
         @JavascriptInterface
+        public void setArtwork(String url) {
+            runOnUiThread(() -> RadioService.applyArtwork(url));
+        }
+
+        @JavascriptInterface
         public void openUrl(String url) {
             runOnUiThread(() -> {
                 try {
