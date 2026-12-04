@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EFE6D6">
+<title>Yeni Medya FM'de çalıyor</title>
+<meta name="description" content="Kampüsün sesi Yeni Medya FM yayında. Paylaşılan şarkıya göz at, canlı yayını hemen dinle.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Yeni Medya FM">
+<meta property="og:title" content="Yeni Medya FM'de çalıyor 🎧">
+<meta property="og:description" content="Kampüsün sesi yayında. Paylaşılan şarkıya göz at, canlı yayını tek dokunuşla dinle.">
+<meta property="og:image" content="https://kmuyenimedyakmu-gif.github.io/yeni-medya-fm/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root{--cream:#EFE6D6;--face:#FCF3E4;--ink:#2B2521;--muted:#8C8073;--coral:#F65A4A;--coral-dd:#B83A30;--lime:#C3F06A}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Outfit',system-ui,sans-serif;color:var(--ink);min-height:100vh;
+    background:radial-gradient(120% 70% at 50% 0%,#F6EFE3 0%,var(--cream) 55%,#E8DCC8 100%)}
+  a{color:inherit;text-decoration:none}
+  .page{max-width:440px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px calc(36px + env(safe-area-inset-bottom))}
+  .kicker{display:flex;align-items:center;justify-content:center;gap:10px;font-size:10.5px;font-weight:700;letter-spacing:.32em;color:#7E7366}
+  .kicker::before,.kicker::after{content:"";width:22px;height:1px;background:#B9AC9A}
+  h1{margin-top:10px;text-align:center;font-size:22px;font-weight:800;letter-spacing:-.02em}
+  h1 b{color:var(--coral)}
+  .lead{margin-top:6px;text-align:center;font-size:14px;color:#6F655A}
+
+  .card{position:relative;margin-top:26px;border-radius:30px;padding:10px 10px 0;
+    background:linear-gradient(180deg,#FF6F5E 0%,var(--coral) 40%,#EE5141 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 8px 0 var(--coral-dd),0 24px 40px rgba(130,64,40,.26);
+    animation:rise .6s cubic-bezier(.2,.9,.25,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(24px) rotate(-1.5deg)}}
+  .face{background:var(--face);border-radius:22px;padding:16px 16px 14px}
+  .tag{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.12em;color:#7E7366}
+  .tag i{width:7px;height:7px;border-radius:50%;background:var(--coral);animation:blink 1.6s infinite}
+  @keyframes blink{50%{opacity:.3}}
+  .bezel{margin-top:10px;padding:6px;border-radius:13px;background:linear-gradient(#E9DDC8,#DCCDB4)}
+  .lcd{border-radius:8px;padding:12px 13px;color:var(--lime);font-family:'Space Mono',monospace;
+    background:radial-gradient(120% 140% at 30% 20%,#27341F 0%,#1C2618 70%);text-shadow:0 0 6px rgba(195,240,106,.35);box-shadow:inset 0 0 18px rgba(0,0,0,.55)}
+  .lcd small{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;letter-spacing:.06em;opacity:.9}
+  .lcd .t{margin-top:8px;font-size:21px;font-weight:700;line-height:1.25;word-break:break-word}
+  .lcd .a{margin-top:4px;font-size:12.5px;opacity:.85}
+  .find{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .find a{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px;border-radius:14px;background:#F3E8D7;font-size:11.5px;font-weight:700;color:#4A413A;transition:transform .12s}
+  .find a:active{transform:scale(.96)}
+  .find svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .card-foot{padding:13px 16px 15px;color:#FFF3E6;font-size:12.5px;font-weight:600;text-align:center;opacity:.95}
+
+  .live{margin-top:26px;border-radius:24px;background:var(--face);padding:18px;box-shadow:0 2px 0 rgba(120,40,30,.12),0 14px 30px rgba(110,70,40,.12);
+    display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;animation:rise .6s .12s cubic-bezier(.2,.9,.25,1) both}
+  .ring{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#FFF6EA,#EBDDC9);box-shadow:0 4px 10px rgba(110,60,40,.22),inset 0 1px 0 #fff}
+  .play{width:64px;height:64px;border:none;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+    background:radial-gradient(circle at 40% 30%,#FF7A69 0%,var(--coral) 55%,#E24A3B 100%);box-shadow:0 3px 0 var(--coral-dd),inset 0 2px 0 rgba(255,255,255,.3)}
+  .play:active{transform:translateY(2px)}
+  .play svg{width:26px;height:26px;fill:#fff}
+  .play .p2,.on .play .p1{display:none}.on .play .p2{display:block}
+  .busy .play{animation:pulse 1.1s ease-in-out infinite}
+  @keyframes pulse{50%{filter:brightness(1.15)}}
+  .live-l{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#9A8E80}
+  .live-t{margin-top:4px;font-size:16px;font-weight:800;line-height:1.2}
+  .live-a{margin-top:2px;font-size:13px;color:#6F655A}
+  .eq{display:flex;align-items:flex-end;gap:3px;height:14px;margin-top:8px}
+  .eq i{width:3px;height:3px;border-radius:1px;background:var(--coral)}
+  .on .eq i{animation:eq .9s ease-in-out infinite alternate}
+  .on .eq i:nth-child(2){animation-duration:.55s}.on .eq i:nth-child(3){animation-duration:.95s}.on .eq i:nth-child(4){animation-duration:.65s}
+  @keyframes eq{to{height:14px}}
+
+  .get{margin-top:26px;text-align:center}
+  .get h2{font-size:12px;font-weight:700;letter-spacing:.2em;color:#7E7366}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 10px;border-radius:16px;font-size:14px;font-weight:700;
+    background:var(--ink);color:#FCF3E4;box-shadow:0 3px 0 #000;transition:transform .12s}
+  .btn.alt{background:#FFF8EE;color:var(--ink);box-shadow:0 3px 0 #D9CCB8}
+  .btn:active{transform:translateY(2px)}
+  .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .hint{margin-top:10px;font-size:12px;color:#7E7366;line-height:1.45}
+  .foot{margin-top:30px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.26em;color:#5E544B}
+  .foot span{display:block;margin-bottom:8px;font-size:12px;font-weight:500;letter-spacing:0;color:#6F655A}
+</style>
+</head>
+<body>
+<main class="page" id="app">
+  <div class="kicker">KAMPÜSÜN SESİ</div>
+  <h1>YENİ MEDYA <b>FM</b></h1>
+  <p class="lead" id="lead">Biri seninle Yeni Medya FM'den bir şarkı paylaştı.</p>
+
+  <section class="card" id="card">
+    <div class="face">
+      <span class="tag"><i></i><span id="tagText">PAYLAŞILAN ŞARKI</span></span>
+      <div class="bezel"><div class="lcd">
+        <small><span id="lcdLabel">YENİ MEDYA FM'DE ÇALDI</span><span>♫</span></small>
+        <div class="t" id="sTitle">Yeni Medya FM</div>
+        <div class="a" id="sArtist">Online Radyo</div>
+      </div></div>
+      <div class="find" id="find">
+        <a id="fSpotify" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="6" rx="1.5"/></svg>Spotify</a>
+        <a id="fYoutube" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/></svg>YouTube</a>
+        <a id="fApple" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>Apple Music</a>
+      </div>
+    </div>
+    <div class="card-foot" id="cardFoot">Bu şarkı radyoda az önce çaldı. Yayın şimdi kaldığı yerden sürüyor 👇</div>
+  </section>
+
+  <section class="live" id="live">
+    <div class="ring"><button class="play" id="play" aria-label="Canlı yayını dinle">
+      <svg class="p1" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+      <svg class="p2" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
+    </button></div>
+    <div>
+      <div class="live-l" id="liveL">ŞU AN YAYINDA</div>
+      <div class="live-t" id="liveT">Yeni Medya FM</div>
+      <div class="live-a" id="liveA">Kampüsün sesi</div>
+      <div class="eq"><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <section class="get">
+    <h2>UYGULAMAYI EDİN</h2>
+    <div class="btns">
+      <a class="btn" href="https://github.com/kmuyenimedyakmu-gif/yeni-medya-fm/releases/download/son-surum/YeniMedyaFM.apk">
+        <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>Android</a>
+      <a class="btn alt" href="./" id="iosBtn">
+        <svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>iPhone</a>
+    </div>
+    <p class="hint" id="hint">iPhone'da: Safari'de aç, Paylaş düğmesine dokun, <b>Ana Ekrana Ekle</b>'yi seç.</p>
+  </section>
+
+  <footer class="foot"><span>Biraz müzik, biraz kampüs, hep sen.</span>ÖĞRENCİLERDEN, HERKESE.</footer>
+</main>
+
+<script>
+(function () {
+  var STREAM = 'https://stream.zeno.fm/fehl0wb907xuv';
+  var META = 'https://api.zeno.fm/mounts/metadata/subscribe/fehl0wb907xuv';
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  var title = (q.get('s') || '').trim().slice(0, 160);
+  var artist = (q.get('a') || '').trim().slice(0, 120);
+
+  if (title) {
+    $('sTitle').textContent = title;
+    $('sArtist').textContent = artist;
+    document.title = title + (artist ? ' — ' + artist : '') + ' · Yeni Medya FM';
+    var term = encodeURIComponent((artist + ' ' + title).trim());
+    $('fSpotify').href = 'https://open.spotify.com/search/' + term;
+    $('fYoutube').href = 'https://www.youtube.com/results?search_query=' + term;
+    $('fApple').href = 'https://music.apple.com/search?term=' + term;
+  } else {
+    $('lead').textContent = 'Kampüsün sesi yayında. Tek dokunuşla dinlemeye başla.';
+    $('card').style.display = 'none';
+  }
+
+  var ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua)) { $('iosBtn').classList.remove('alt'); $('iosBtn').previousElementSibling.classList.add('alt'); }
+  else if (/Android/.test(ua)) { $('hint').textContent = 'Android: dosyayı indirip aç, kurulum iznini onayla.'; }
+
+  /* canlı yayın */
+  var audio = null, live = $('live');
+  function set(on, busy) { live.classList.toggle('on', on); live.classList.toggle('busy', !!busy); $('liveL').textContent = on ? (busy ? 'BAĞLANIYOR…' : 'CANLI · ŞU AN ÇALIYOR') : 'ŞU AN YAYINDA'; }
+  $('play').addEventListener('click', function () {
+    if (audio && !audio.paused) { audio.pause(); audio.removeAttribute('src'); audio.load(); set(false); return; }
+    audio = audio || new Audio();
+    audio.onplaying = function () { set(true, false); };
+    audio.onwaiting = function () { set(true, true); };
+    audio.onerror = function () { set(false); $('liveL').textContent = 'BAĞLANTI KURULAMADI, TEKRAR DENE'; };
+    audio.src = STREAM + '?t=' + Date.now();
+    set(true, true);
+    audio.play().catch(function () { set(false); });
+  });
+
+  function nowPlaying(raw) {
+    raw = (raw || '').trim(); if (!raw) return;
+    var i = raw.indexOf(' - ');
+    var t = i > 0 ? raw.slice(i + 3) : raw, a = i > 0 ? raw.slice(0, i) : 'Yeni Medya FM';
+    $('liveT').textContent = t; $('liveA').textContent = a;
+    if (title && t.toLowerCase() === title.toLowerCase()) {
+      $('lcdLabel').textContent = 'ŞU AN ÇALIYOR!';
+      $('cardFoot').textContent = 'Şanslısın, bu şarkı şu an radyoda çalıyor. Hemen dinle 👇';
+    }
+  }
+  if ('EventSource' in window) {
+    var es = new EventSource(META);
+    es.onmessage = function (ev) { try { var d = JSON.parse(ev.data); nowPlaying(d.streamTitle || d.StreamTitle); } catch (e) {} };
+  }
+})();
+</script>
+</body>
+</html>

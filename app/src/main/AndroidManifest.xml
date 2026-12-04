@@ -31,5 +31,11 @@
             android:name=".RadioService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <provider
+            android:name=".ShareProvider"
+            android:authorities="tr.edu.kmu.yenimedyafm.share"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

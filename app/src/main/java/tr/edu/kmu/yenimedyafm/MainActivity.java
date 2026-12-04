@@ -4,6 +4,8 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -12,6 +14,7 @@ import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -24,6 +27,8 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 import org.json.JSONObject;
+
+import java.io.FileOutputStream;
 
 public class MainActivity extends Activity implements RadioState.Listener {
 
@@ -194,6 +199,50 @@ public class MainActivity extends Activity implements RadioState.Listener {
                         .putExtra(Intent.EXTRA_SUBJECT, "Yeni Medya FM")
                         .putExtra(Intent.EXTRA_TEXT, text);
                 startActivity(Intent.createChooser(send, "Paylaş"));
+            });
+        }
+
+        @JavascriptInterface
+        public void openUrl(String url) {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (ActivityNotFoundException ignored) {
+                    // açacak uygulama yok
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void copy(String text) {
+            runOnUiThread(() -> {
+                ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Yeni Medya FM", text));
+            });
+        }
+
+        @JavascriptInterface
+        public void shareImage(String base64Png, String text) {
+            try {
+                byte[] png = Base64.decode(base64Png, Base64.DEFAULT);
+                try (FileOutputStream out = new FileOutputStream(ShareProvider.file(MainActivity.this))) {
+                    out.write(png);
+                }
+            } catch (Exception e) {
+                share(text);
+                return;
+            }
+            runOnUiThread(() -> {
+                Uri uri = ShareProvider.uri();
+                Intent send = new Intent(Intent.ACTION_SEND)
+                        .setType("image/png")
+                        .putExtra(Intent.EXTRA_STREAM, uri)
+                        .putExtra(Intent.EXTRA_TEXT, text)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                send.setClipData(ClipData.newRawUri("Yeni Medya FM", uri));
+                Intent chooser = Intent.createChooser(send, "Görseli paylaş");
+                chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(chooser);
             });
         }
 

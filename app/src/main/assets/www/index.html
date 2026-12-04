@@ -171,7 +171,35 @@
   .foot p::before{content:"";width:5px;height:5px;border-radius:50%;background:#A79A89}
   .foot small{display:block;margin-top:9px;font-size:10px;font-weight:700;letter-spacing:.26em;color:#5E544B}
 
-  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:#2B2521;color:#FCF3E4;
+
+  /* ---------- paylaşım paneli ---------- */
+  .sheet-bg{position:fixed;inset:0;background:rgba(43,37,33,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+  .sheet-open .sheet-bg{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:430px;z-index:21;
+    background:var(--face);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(60,30,20,.25);
+    padding:10px 20px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.25,1)}
+  .sheet-open .sheet{transform:translateY(0)}
+  .grab{width:42px;height:5px;border-radius:3px;background:#D9CCB8;margin:0 auto 10px}
+  .sheet-head{display:flex;justify-content:space-between;align-items:center}
+  .sheet-head b{font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .sheet-head button{width:34px;height:34px;border:none;border-radius:50%;background:#F0E4D2;color:#5E544B;font-size:20px;line-height:1;cursor:pointer}
+  .seg{display:flex;gap:4px;margin-top:12px;padding:4px;border-radius:999px;background:#EFE3D0}
+  .seg button{flex:1;border:none;border-radius:999px;padding:8px 0;font:inherit;font-size:12.5px;font-weight:700;color:#7E7366;background:none;cursor:pointer;transition:all .2s}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .seg button:disabled{opacity:.4}
+  .preview{display:flex;justify-content:center;margin-top:16px;height:min(300px,34vh)}
+  .preview img{height:100%;border-radius:18px;box-shadow:0 10px 26px rgba(100,50,30,.28);transform:rotate(-2.5deg);transition:transform .3s}
+  .preview img.flip{transform:rotate(2deg) scale(.97)}
+  .targets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;margin-top:20px}
+  .tgt{display:flex;flex-direction:column;align-items:center;gap:7px;border:none;background:none;font:inherit;font-size:11.5px;font-weight:600;color:#5E544B;cursor:pointer}
+  .tgt i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;box-shadow:0 3px 8px rgba(80,50,30,.18);transition:transform .12s}
+  .tgt:active i{transform:scale(.92)}
+  .tgt svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .tgt.light svg{stroke:#3A322C}
+  .t-wa i{background:#25D366}.t-tg i{background:#2AABEE}.t-x i{background:#1F1B18}
+  .t-story i{background:radial-gradient(circle at 40% 30%,#FF7A69,var(--coral) 60%,#E24A3B)}
+  .t-copy i,.t-more i{background:linear-gradient(#FFF8EE,#EFE2CF)}
+  .toast{position:fixed;z-index:30;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:#2B2521;color:#FCF3E4;
     padding:10px 16px;border-radius:999px;font-size:12.5px;transition:all .25s;pointer-events:none}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -258,6 +286,21 @@
     <small>ÖĞRENCİLERDEN, HERKESE.</small>
   </footer>
 </main>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Paylaş" aria-hidden="true">
+  <div class="grab"></div>
+  <div class="sheet-head"><b>Paylaş</b><button id="sheetClose" aria-label="Kapat">×</button></div>
+  <div class="seg"><button class="on" data-m="song" id="segSong">Bu şarkıyı</button><button data-m="radio">Radyoyu</button></div>
+  <div class="preview"><img id="preview" alt="Paylaşım kartı"></div>
+  <div class="targets">
+    <button class="tgt t-wa" data-t="wa"><i><svg viewBox="0 0 24 24"><path d="M4 19.5l1.4-3.6A8 8 0 1 1 8.3 18.6z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></i>WhatsApp</button>
+    <button class="tgt t-tg" data-t="tg"><i><svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/></svg></i>Telegram</button>
+    <button class="tgt t-x" data-t="x"><i><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></i>X</button>
+    <button class="tgt t-story" data-t="story"><i><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="3"/><circle cx="12" cy="11" r="3"/><path d="M10 17.5h4"/></svg></i>Hikâye görseli</button>
+    <button class="tgt t-copy light" data-t="copy"><i><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></i>Bağlantı</button>
+    <button class="tgt t-more light" data-t="more"><i><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg></i>Diğer</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -505,14 +548,182 @@
     (state === 'playing' || state === 'loading') ? pause() : play();
   });
 
-  $('share').addEventListener('click', function () {
-    var text = lastRaw
-      ? 'Yeni Medya FM’de şimdi: ' + current.title + ' — ' + current.artist + '. Sen de dinle: ' + LISTEN
-      : 'Yeni Medya FM, kampüsün sesi. Sen de dinle: ' + LISTEN;
-    if (native) { native.share(text); return; }
-    if (navigator.share) { navigator.share({ title: 'Yeni Medya FM', text: text }).catch(function () {}); return; }
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('Bağlantı kopyalandı'); });
-  });
+  /* ---------- paylaşım ---------- */
+  var SITE = 'https://kmuyenimedyakmu-gif.github.io/yeni-medya-fm/';
+  var shareMode = 'song';
+  var cardCache = {};
+
+  function shareUrl() {
+    if (shareMode === 'song' && lastRaw) {
+      return SITE + 'paylas.html?s=' + encodeURIComponent(current.title) + '&a=' + encodeURIComponent(current.artist);
+    }
+    return SITE + 'paylas.html';
+  }
+  function shareText() {
+    return (shareMode === 'song' && lastRaw)
+      ? 'Yeni Medya FM’de şimdi: ' + current.title + ' — ' + current.artist + ' 🎧 Sen de dinle:'
+      : 'Kampüsün sesi Yeni Medya FM yayında 🎧 Sen de dinle:';
+  }
+
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function spacing(c, v) { if ('letterSpacing' in c) c.letterSpacing = v + 'px'; }
+  function fitLines(c, text, maxW, maxLines) {
+    var words = text.split(/\s+/), lines = [], line = '';
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (c.measureText(test).width <= maxW) { line = test; continue; }
+      if (line) lines.push(line);
+      line = words[i];
+      while (c.measureText(line).width > maxW && line.length > 1) line = line.slice(0, -1);
+      if (lines.length === maxLines) break;
+    }
+    if (lines.length < maxLines && line) lines.push(line);
+    if (lines.length > maxLines) lines.length = maxLines;
+    var used = lines.join(' ').length;
+    if (used < text.length && lines.length) {
+      var last = lines[lines.length - 1];
+      while (c.measureText(last + '…').width > maxW && last.length > 1) last = last.slice(0, -1);
+      lines[lines.length - 1] = last + '…';
+    }
+    return lines;
+  }
+
+  /* 1080×1920 hikâye kartı: radyonun kendisi, ekranında paylaşılan şarkı */
+  function drawCard(mode) {
+    var song = mode === 'song' && lastRaw;
+    var key = song ? 'song|' + lastRaw : 'radio';
+    if (cardCache[key]) return cardCache[key];
+    var W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var c = cv.getContext('2d');
+    var bg = c.createRadialGradient(540, 0, 100, 540, 700, 1500);
+    bg.addColorStop(0, '#F7F0E4'); bg.addColorStop(.6, '#EFE6D6'); bg.addColorStop(1, '#E6D9C3');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.fillStyle = '#7E7366'; c.font = '700 30px Outfit'; spacing(c, 10); c.fillText('KAMPÜSÜN SESİ', 540, 190);
+    c.fillStyle = '#4A413A'; c.font = '500 44px Outfit'; spacing(c, 0); c.fillText(song ? 'Şu an dinliyorum' : 'Frekansımız aynı.', 540, 262);
+    // anten
+    c.save(); c.translate(820, 420); c.rotate(22 * Math.PI / 180);
+    var rod = c.createLinearGradient(-8, 0, 8, 0); rod.addColorStop(0, '#9C9C9C'); rod.addColorStop(.45, '#F4F4F4'); rod.addColorStop(1, '#A8A8A8');
+    c.fillStyle = rod; rr(c, -8, -300, 16, 300, 8); c.fill();
+    c.fillStyle = '#E8E8E8'; c.beginPath(); c.arc(0, -304, 14, 0, 7); c.fill(); c.restore();
+    // gövde
+    c.fillStyle = '#B83A30'; rr(c, 110, 400, 860, 1180, 96); c.fill();
+    var body = c.createLinearGradient(0, 380, 0, 1560); body.addColorStop(0, '#FF6F5E'); body.addColorStop(.45, '#F65A4A'); body.addColorStop(1, '#EE5141');
+    c.fillStyle = body; rr(c, 110, 380, 860, 1176, 96); c.fill();
+    c.fillStyle = '#FCF3E4'; rr(c, 142, 412, 796, 900, 70); c.fill();
+    c.fillStyle = '#8E8275'; c.textAlign = 'left'; c.font = '700 28px "Space Mono"'; spacing(c, 4); c.fillText('YM — 01', 200, 486);
+    c.fillStyle = '#CDBFAC'; for (var d = 0; d < 3; d++) { rr(c, 790 + d * 34, 470, 26, 8, 4); c.fill(); }
+    // hoparlör
+    c.fillStyle = '#E6D9C3'; rr(c, 196, 520, 688, 230, 44); c.fill();
+    c.fillStyle = '#4B423B';
+    for (var gy = 0; gy < 5; gy++) for (var gx = 0; gx < 17; gx++) { c.beginPath(); c.arc(246 + gx * 37, 568 + gy * 34, 6, 0, 7); c.fill(); }
+    // marka
+    spacing(c, -1); c.font = '800 70px Outfit'; c.fillStyle = '#2B2521'; c.fillText('YENİ MEDYA', 196, 852);
+    var bw = c.measureText('YENİ MEDYA ').width; c.fillStyle = '#F65A4A'; c.fillText('FM', 196 + bw, 852);
+    spacing(c, 5); c.font = '500 30px Outfit'; c.fillStyle = '#8C8073'; c.fillText('Online Radyo', 198, 900);
+    // ekran
+    c.fillStyle = '#E3D5BD'; rr(c, 196, 940, 688, 330, 32); c.fill();
+    var lcd = c.createRadialGradient(380, 980, 40, 540, 1100, 520); lcd.addColorStop(0, '#29361F'); lcd.addColorStop(1, '#1A2316');
+    c.fillStyle = lcd; rr(c, 214, 958, 652, 294, 20); c.fill();
+    c.fillStyle = '#C3F06A'; c.shadowColor = 'rgba(195,240,106,.45)'; c.shadowBlur = 14;
+    spacing(c, 2); c.font = '700 28px "Space Mono"'; c.fillText(song ? 'ŞİMDİ ÇALIYOR' : 'CANLI YAYIN', 250, 1012);
+    spacing(c, 0); c.font = '700 54px "Space Mono"';
+    var title = song ? current.title : 'Yeni Medya FM';
+    var lines = fitLines(c, title, 580, 2);
+    for (var l = 0; l < lines.length; l++) c.fillText(lines[l], 250, 1086 + l * 62);
+    c.font = '400 34px "Space Mono"';
+    var art = fitLines(c, song ? current.artist : 'Kampüsün sesi', 580, 1)[0] || '';
+    c.fillText(art, 250, lines.length > 1 ? 1210 : 1160);
+    c.shadowBlur = 0;
+    // alt kısım
+    c.textAlign = 'center'; c.fillStyle = '#FFF3E6';
+    c.font = '800 52px Outfit'; c.fillText('Sen de dinle', 540, 1418);
+    c.font = '500 30px Outfit'; c.globalAlpha = .9; c.fillText('kmuyenimedyakmu-gif.github.io/yeni-medya-fm', 540, 1474); c.globalAlpha = 1;
+    c.fillStyle = '#7E7366'; spacing(c, 8); c.font = '500 28px Outfit'; c.fillText('ÖZGÜR SESLER, TEK FREKANS.', 540, 1700);
+    spacing(c, 4); c.font = '700 26px Outfit'; c.fillStyle = '#5E544B'; c.fillText('ÖĞRENCİLERDEN, HERKESE.', 540, 1752);
+    var url = cv.toDataURL('image/png');
+    cardCache[key] = url;
+    return url;
+  }
+
+  function renderSheet() {
+    $('segSong').disabled = !lastRaw;
+    if (!lastRaw) shareMode = 'radio';
+    var segs = document.querySelectorAll('.seg button');
+    for (var i = 0; i < segs.length; i++) segs[i].classList.toggle('on', segs[i].getAttribute('data-m') === shareMode);
+    var img = $('preview');
+    img.src = drawCard(shareMode);
+    img.classList.toggle('flip', shareMode === 'radio');
+  }
+
+  function openSheet() {
+    shareMode = lastRaw ? 'song' : 'radio';
+    var go = function () { renderSheet(); app.parentNode.classList.add('sheet-open'); $('sheet').setAttribute('aria-hidden', 'false'); };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+  }
+  function closeSheet() { document.body.classList.remove('sheet-open'); $('sheet').setAttribute('aria-hidden', 'true'); }
+
+  function openExternal(u) {
+    if (native && native.openUrl) { native.openUrl(u); return; }
+    if (native) { location.href = u; return; }
+    window.open(u, '_blank', 'noopener');
+  }
+  function copyText(t) {
+    if (native && native.copy) { native.copy(t); toast('Bağlantı kopyalandı'); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast('Bağlantı kopyalandı'); }, function () { toast(t); });
+    else toast(t);
+  }
+  function shareImage() {
+    var dataUrl = drawCard(shareMode), text = shareText() + ' ' + shareUrl();
+    if (native && native.shareImage) { native.shareImage(dataUrl.split(',')[1], text); return; }
+    fetch(dataUrl).then(function (r) { return r.blob(); }).then(function (blob) {
+      var file = new File([blob], 'yeni-medya-fm.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        return navigator.share({ files: [file], text: text }).catch(function () {});
+      }
+      var a = document.createElement('a'); a.href = dataUrl; a.download = 'yeni-medya-fm.png'; a.click();
+      toast('Görsel indirildi');
+    });
+  }
+
+  function doShare(t) {
+    var url = shareUrl(), text = shareText(), full = text + ' ' + url;
+    if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
+    if (t === 'wa') openExternal('https://wa.me/?text=' + encodeURIComponent(full));
+    else if (t === 'tg') openExternal('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text));
+    else if (t === 'x') openExternal('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url));
+    else if (t === 'story') shareImage();
+    else if (t === 'copy') copyText(url);
+    else if (t === 'more') {
+      if (native) native.share(full);
+      else if (navigator.share) navigator.share({ title: 'Yeni Medya FM', text: text, url: url }).catch(function () {});
+      else copyText(full);
+    }
+  }
+
+  $('share').addEventListener('click', openSheet);
+  $('sheetBg').addEventListener('click', closeSheet);
+  $('sheetClose').addEventListener('click', closeSheet);
+  var segBtns = document.querySelectorAll('.seg button');
+  for (var sb = 0; sb < segBtns.length; sb++) {
+    segBtns[sb].addEventListener('click', function () { if (this.disabled) return; shareMode = this.getAttribute('data-m'); renderSheet(); });
+  }
+  var tg = document.querySelectorAll('.tgt');
+  for (var ti = 0; ti < tg.length; ti++) tg[ti].addEventListener('click', function () { doShare(this.getAttribute('data-t')); });
+  (function swipeToClose() {
+    var y0 = null, sh = $('sheet');
+    sh.addEventListener('touchstart', function (e) { y0 = e.touches[0].clientY; }, { passive: true });
+    sh.addEventListener('touchmove', function (e) {
+      if (y0 === null) return; var dy = e.touches[0].clientY - y0;
+      if (dy > 0) { sh.style.transition = 'none'; sh.style.transform = 'translateY(' + dy + 'px)'; }
+    }, { passive: true });
+    sh.addEventListener('touchend', function (e) {
+      var dy = e.changedTouches[0].clientY - (y0 || 0); y0 = null;
+      sh.style.transition = ''; sh.style.transform = '';
+      if (dy > 90) closeSheet();
+    });
+  })();
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 
   $('recentToggle').addEventListener('click', function () {
     var r = $('recent'), open = !r.classList.contains('open');
