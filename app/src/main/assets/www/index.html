@@ -262,6 +262,31 @@
   .done h3{margin-top:18px;font-size:19px;font-weight:800}
   .done p{margin-top:6px;font-size:13.5px;color:#7E7366;line-height:1.45}
   .done button{margin-top:18px;border:none;border-radius:999px;padding:11px 18px;font:inherit;font-size:13.5px;font-weight:700;background:#F0E4D2;color:var(--ink);cursor:pointer}
+  /* ---------- uyku zamanlayıcısı ---------- */
+  .face-right{display:flex;align-items:center;gap:10px}
+  .face-top{margin:-5px -4px -5px 0}
+  .sleep-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-width:30px;height:30px;padding:0 8px;border-radius:999px;cursor:pointer;
+    border:1.5px solid #E7DACA;background:#FFF9EF;color:#5A5048;font-family:'Outfit',system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.02em;
+    box-shadow:0 1px 0 rgba(0,0,0,.05);transition:background .2s,color .2s,border-color .2s}
+  .sleep-btn svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .sleep-btn:active{transform:translateY(1px)}
+  .sleep-btn span:empty{display:none}
+  .sleeping .sleep-btn{background:var(--ink);border-color:var(--ink);color:#FCF3E4}
+  .sleeping .sleep-btn svg{fill:currentColor}
+  .sleep-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+  .sleep-opt{border:1.5px solid #E5D7C3;background:#FFF9F0;border-radius:18px;padding:14px 0 12px;font:inherit;color:var(--ink);cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .15s}
+  .sleep-opt b{font-size:22px;font-weight:800;line-height:1}
+  .sleep-opt small{font-size:11px;font-weight:600;color:#8C8073}
+  .sleep-opt:active{transform:scale(.96)}
+  .sleep-opt.on{background:var(--ink);border-color:var(--ink);color:#FCF3E4}
+  .sleep-opt.on small{color:#CFC3B2}
+  .sleep-now{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:16px;
+    background:#1F2A1C;color:var(--lime);font-family:'Space Mono',monospace;font-size:12.5px}
+  .sleep-now b{font-size:17px}
+  .sleep-off{width:100%;margin-top:10px;border:none;border-radius:16px;padding:13px;font:inherit;font-size:14px;font-weight:700;background:#F0E4D2;color:var(--ink);cursor:pointer}
+  .sleep-open #sleepSheet{transform:translateY(0)}
+  .sleep-open .sheet-bg{opacity:1;pointer-events:auto}
   .toast{position:fixed;z-index:30;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:#2B2521;color:#FCF3E4;
     padding:10px 16px;border-radius:999px;font-size:12.5px;transition:all .25s;pointer-events:none}
   .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -277,7 +302,7 @@
     <div class="body">
       <div class="side-tab"></div>
       <div class="face">
-        <div class="face-top"><span>YM — 01</span><span class="dashes"><i></i><i></i><i></i></span></div>
+        <div class="face-top"><span>YM — 01</span><span class="face-right"><span class="dashes"><i></i><i></i><i></i></span><button class="sleep-btn" id="sleepBtn" aria-label="Uyku zamanlayıcısı"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="sleepLeft"></span></button></span></div>
         <div class="grille" id="grille" aria-hidden="true"><img class="g-art" id="gArt" alt=""></div>
 
         <div class="brand-row">
@@ -293,7 +318,7 @@
             <div class="lcd-row"><span class="lcd-status" id="status">HAZIR</span><span class="bars"><i></i><i></i><i></i><i></i></span></div>
             <div class="title-wrap"><span class="title" id="title">Yeni Medya FM</span></div>
             <div class="artist-row"><span class="artist" id="artist">Online Radyo</span><span class="eq"><i></i><i></i><i></i><i></i><i></i></span></div>
-            <div class="lcd-row lcd-foot"><span>İNTERNET RADYOSU</span><span>STEREO</span></div>
+            <div class="lcd-row lcd-foot"><span>İNTERNET RADYOSU</span><span id="lcdRight">STEREO</span></div>
           </div>
         </div>
 
@@ -397,6 +422,21 @@
     <h3>Mesajın stüdyoya ulaştı</h3>
     <p id="doneText">Teşekkürler! Frekansta kal, belki de bir sonraki şarkı senin için çalar.</p>
     <button id="wAgain">Yeni bir mesaj yaz</button>
+  </div>
+</div>
+<div class="sheet" id="sleepSheet" role="dialog" aria-modal="true" aria-label="Uyku zamanlayıcısı" aria-hidden="true">
+  <div class="grab"></div>
+  <div class="sheet-head"><b>Uyku zamanlayıcısı</b><button id="sleepClose" aria-label="Kapat">×</button></div>
+  <p class="w-lead">Uyuyakalırsan dert değil. Seçtiğin sürenin sonunda radyo sesini yavaşça kısıp kendiliğinden kapanır.</p>
+  <div class="sleep-opts" id="sleepOpts">
+    <button class="sleep-opt" data-m="10"><b>10</b><small>dakika</small></button>
+    <button class="sleep-opt" data-m="15"><b>15</b><small>dakika</small></button>
+    <button class="sleep-opt" data-m="30"><b>30</b><small>dakika</small></button>
+    <button class="sleep-opt" data-m="60"><b>1</b><small>saat</small></button>
+  </div>
+  <div id="sleepActive" hidden>
+    <div class="sleep-now"><span>KAPANMAYA KALAN</span><b id="sleepNow">--:--</b></div>
+    <button class="sleep-off" id="sleepOff">Zamanlayıcıyı kapat</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -704,8 +744,15 @@
     };
   }
 
+  function clearBrowserSleep() {
+    if (native || !sleepEnd) return;
+    sleepEnd = 0; sleepMin = 0; sleepFading = false;
+    sleepLoop();
+  }
+
   function play() {
     if (native) { native.play(); return; }
+    if (sleepFading) clearBrowserSleep(); // ses kısılırken yeniden dinlemek istendi
     if (!audio) {
       audio = new Audio();
       audio.preload = 'none';
@@ -720,6 +767,7 @@
   }
   function pause() {
     if (native) { native.pause(); return; }
+    clearBrowserSleep(); // radyo durunca bekleyen zamanlayıcıya gerek kalmaz
     if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); }
     setState('idle');
   }
@@ -992,6 +1040,88 @@
   });
 
 
+  /* ---------- uyku zamanlayıcısı ---------- */
+  var sleepEnd = 0, sleepMin = 0, sleepTimer = null, sleepFading = false;
+
+  function two(n) { return ('0' + n).slice(-2); }
+  function sleepClock(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+    return (h ? h + ':' + two(m) : m) + ':' + two(s % 60);
+  }
+  function renderSleep() {
+    var on = sleepEnd > 0, left = on ? sleepEnd - Date.now() : 0;
+    app.classList.toggle('sleeping', on);
+    $('sleepLeft').textContent = on ? (sleepFading || left <= 8000 ? '…' : Math.ceil(left / 60000) + ' dk') : '';
+    $('sleepBtn').setAttribute('aria-label', on ? 'Uyku zamanlayıcısı, ' + Math.ceil(left / 60000) + ' dakika kaldı' : 'Uyku zamanlayıcısı');
+    $('lcdRight').textContent = on ? 'UYKU ' + sleepClock(left) : 'STEREO';
+    $('sleepNow').textContent = sleepClock(left);
+    $('sleepActive').hidden = !on;
+    var opts = document.querySelectorAll('.sleep-opt');
+    for (var i = 0; i < opts.length; i++) opts[i].classList.toggle('on', on && +opts[i].getAttribute('data-m') === sleepMin);
+  }
+  function sleepLoop() {
+    clearInterval(sleepTimer); sleepTimer = null;
+    renderSleep();
+    if (!sleepEnd) return;
+    sleepTimer = setInterval(function () {
+      renderSleep();
+      // Tarayıcıda zamanlayıcıyı sayfa yürütür; Android uygulamasında servis yürütür, sayfa yalnızca gösterir.
+      if (!native && !sleepFading && sleepEnd - Date.now() <= 8000) browserSleepFade();
+    }, 1000);
+  }
+  function browserSleepFade() {
+    sleepFading = true;
+    var steps = 40, i = 0, base = volume / 100;
+    var f = setInterval(function () {
+      i++;
+      if (audio) { try { audio.volume = Math.max(0, base * (1 - i / steps)); } catch (e) {} }
+      if (i >= steps || !sleepEnd) {
+        clearInterval(f);
+        if (sleepEnd) { pause(); toast('İyi uykular, radyo kapandı'); }
+      }
+    }, 200);
+  }
+  function setSleep(min) {
+    if (min > 0 && navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+    sleepMin = min;
+    if (native) {
+      // Zamanlayıcıyı servis yürütür; bitiş anı hemen onSleep ile geri gelir.
+      if (!min) sleepEnd = 0;
+      try { native.setSleep(min); } catch (e) {}
+    } else {
+      sleepFading = false;
+      if (audio) audio.volume = volume / 100;
+      sleepEnd = min > 0 ? Date.now() + min * 60000 : 0;
+      if (min > 0 && state !== 'playing' && state !== 'loading') play();
+    }
+    sleepLoop();
+    if (min > 0) toast('Radyo ' + (min >= 60 ? min / 60 + ' saat' : min + ' dakika') + ' sonra kapanacak');
+    else toast('Uyku zamanlayıcısı kapatıldı');
+  }
+  function onSleep(end) {
+    sleepEnd = +end || 0;
+    if (!sleepEnd) { sleepMin = 0; sleepFading = false; }
+    sleepLoop();
+  }
+  function openSleep() {
+    renderSleep();
+    document.body.classList.add('sleep-open');
+    $('sleepSheet').setAttribute('aria-hidden', 'false');
+  }
+  function closeSleep() { document.body.classList.remove('sleep-open'); $('sleepSheet').setAttribute('aria-hidden', 'true'); }
+
+  $('sleepBtn').addEventListener('click', openSleep);
+  $('sleepClose').addEventListener('click', closeSleep);
+  $('sheetBg').addEventListener('click', closeSleep);
+  $('sleepOff').addEventListener('click', function () { setSleep(0); closeSleep(); });
+  $('sleepOpts').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.sleep-opt') : null; if (!b) return;
+    setSleep(+b.getAttribute('data-m'));
+    closeSleep();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSleep(); });
+
   $('recentToggle').addEventListener('click', function () {
     var r = $('recent'), open = !r.classList.contains('open');
     r.classList.toggle('open', open);
@@ -1001,7 +1131,8 @@
   /* native → web */
   window.YMFM = {
     onState: function (s) { setState(s); },
-    onTrack: function (raw) { setTrack(raw); }
+    onTrack: function (raw) { setTrack(raw); },
+    onSleep: function (end) { onSleep(end); }
   };
 
   /* ---------- init ---------- */
@@ -1015,6 +1146,7 @@
       var s = JSON.parse(native.getState());
       if (s.track) setTrack(s.track);
       setState(s.status || 'idle');
+      if (s.sleepEnd) onSleep(s.sleepEnd);
     } catch (e) { setState('idle'); }
   } else {
     setState('idle');

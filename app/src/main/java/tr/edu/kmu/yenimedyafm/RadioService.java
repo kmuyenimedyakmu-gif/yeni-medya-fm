@@ -42,6 +42,9 @@ public class RadioService extends Service implements RadioState.Listener,
     static final String ACTION_PAUSE = "tr.edu.kmu.yenimedyafm.PAUSE";
     static final String ACTION_TOGGLE = "tr.edu.kmu.yenimedyafm.TOGGLE";
     static final String ACTION_STOP = "tr.edu.kmu.yenimedyafm.STOP";
+    /** Uyku zamanlayıcısı: EXTRA_MINUTES kadar sonra sesi kısarak kapanır, 0 dakika zamanlayıcıyı iptal eder. */
+    static final String ACTION_SLEEP = "tr.edu.kmu.yenimedyafm.SLEEP";
+    static final String EXTRA_MINUTES = "minutes";
 
     private static final String STREAM_URL = "https://stream.zeno.fm/fehl0wb907xuv";
     private static final String CHANNEL_ID = "yayin";
@@ -56,6 +59,9 @@ public class RadioService extends Service implements RadioState.Listener,
     private static final int QUIET_CHECKS_NEEDED = 2;
     /** Oynatıcı bu süre boyunca hazırlanamaz ya da tamponda takılı kalırsa yeniden bağlanılır. */
     private static final long STALL_TIMEOUT_MS = 25000L;
+    /** Uyku zamanlayıcısı dolarken ses bu sürede yavaşça kısılır, sonra radyo durur. */
+    private static final long SLEEP_FADE_MS = 8000L;
+    private static final int SLEEP_FADE_STEPS = 40;
 
     private static RadioService instance;
     private static volatile String artUrl = "";
@@ -65,6 +71,8 @@ public class RadioService extends Service implements RadioState.Listener,
     private final Runnable stallRunnable = this::onStall;
     private final Runnable resumeWatcher = this::checkOtherAudio;
     private final Runnable giveUpRunnable = this::onResumeWindowExpired;
+    private final Runnable sleepTick = this::onSleepTick;
+    private final Runnable sleepFadeStep = this::onSleepFadeStep;
 
     private MediaPlayer player;
     private MediaSession session;
@@ -84,6 +92,11 @@ public class RadioService extends Service implements RadioState.Listener,
     private boolean ducked;
     private boolean noisyRegistered;
     private int retries;
+    /** Uyku zamanlayıcısı dolarken sesin çarpanı (1 = normal, 0 = sessiz). */
+    private float sleepFade = 1f;
+    private boolean sleepFading;
+    /** Bildirimde gösterilen kalan dakika; değişince bildirim yenilenir. */
+    private int sleepShownMinutes = -1;
 
     private final BroadcastReceiver noisyReceiver = new BroadcastReceiver() {
         @Override
@@ -199,6 +212,16 @@ public class RadioService extends Service implements RadioState.Listener,
             if (wantPlaying) pausePlayback(); else startPlayback();
         } else if (ACTION_STOP.equals(action)) {
             stopEverything();
+        } else if (ACTION_SLEEP.equals(action)) {
+            int minutes = intent.getIntExtra(EXTRA_MINUTES, 0);
+            if (minutes > 0) {
+                // Radyo kapalıyken süre seçildiyse dinlemeye de başlıyoruz.
+                if (!wantPlaying && !interrupted) startPlayback();
+                if (wantPlaying || interrupted) startSleepTimer(minutes);
+            } else {
+                clearSleepTimer();
+            }
+            if (!wantPlaying && !interrupted) stopForeground(STOP_FOREGROUND_DETACH);
         } else if (!wantPlaying && !interrupted) {
             stopForeground(STOP_FOREGROUND_DETACH);
         }
@@ -209,6 +232,10 @@ public class RadioService extends Service implements RadioState.Listener,
 
     /** Kullanıcı dinlemek istedi (uygulama, bildirim ya da kilit ekranı). */
     private void startPlayback() {
+        if (sleepFading) {
+            // Ses kısılırken kullanıcı yeniden dinlemek istedi: kapanmayı bırak, sesi geri getir.
+            clearSleepTimer();
+        }
         clearInterruption();
         int result = audioManager.requestAudioFocus(focusRequest);
         if (result == AudioManager.AUDIOFOCUS_REQUEST_FAILED) {
@@ -423,6 +450,8 @@ public class RadioService extends Service implements RadioState.Listener,
     private void pausePlayback() {
         wantPlaying = false;
         clearInterruption();
+        // Radyo durduysa (kullanıcı, kulaklık ya da zamanlayıcının kendisi) bekleyen zamanlayıcıya gerek kalmaz.
+        clearSleepTimer();
         handler.removeCallbacks(retryRunnable);
         handler.removeCallbacks(stallRunnable);
         releasePlayer();
@@ -465,7 +494,7 @@ public class RadioService extends Service implements RadioState.Listener,
 
     private void updateVolume() {
         if (player == null) return;
-        float v = RadioState.volume * (ducked ? 0.25f : 1f);
+        float v = RadioState.volume * (ducked ? 0.25f : 1f) * sleepFade;
         try {
             player.setVolume(v, v);
         } catch (IllegalStateException ignored) {
@@ -498,6 +527,83 @@ public class RadioService extends Service implements RadioState.Listener,
         }
     }
 
+    // ---------------------------------------------------------------- uyku zamanlayıcısı
+
+    private void startSleepTimer(int minutes) {
+        handler.removeCallbacks(sleepTick);
+        handler.removeCallbacks(sleepFadeStep);
+        sleepFading = false;
+        sleepFade = 1f;
+        updateVolume();
+        sleepShownMinutes = -1;
+        RadioState.setSleepEnd(System.currentTimeMillis() + minutes * 60000L);
+        onSleepTick();
+    }
+
+    private void clearSleepTimer() {
+        handler.removeCallbacks(sleepTick);
+        handler.removeCallbacks(sleepFadeStep);
+        boolean wasActive = RadioState.sleepEnd() != 0L || sleepFading;
+        sleepFading = false;
+        sleepFade = 1f;
+        sleepShownMinutes = -1;
+        updateVolume();
+        RadioState.setSleepEnd(0L);
+        if (wasActive) {
+            updateSession();
+            postNotification();
+        }
+    }
+
+    /** Kalan süreye bakar: dakika değiştiyse bildirimi yeniler, süre dolduysa sesi kısmaya başlar. */
+    private void onSleepTick() {
+        long end = RadioState.sleepEnd();
+        if (end == 0L || sleepFading) return;
+        long left = end - System.currentTimeMillis();
+        if (left <= SLEEP_FADE_MS) {
+            sleepFading = true;
+            updateSession();
+            postNotification();
+            onSleepFadeStep();
+            return;
+        }
+        int minutes = sleepMinutesLeft();
+        if (minutes != sleepShownMinutes) {
+            sleepShownMinutes = minutes;
+            updateSession();
+            postNotification();
+        }
+        // Bir sonraki dakika değişimine ya da kısma anına kadar bekle.
+        long toNextMinute = left - (minutes - 1) * 60000L + 50L;
+        long delay = Math.max(1000L, Math.min(toNextMinute, left - SLEEP_FADE_MS));
+        handler.postDelayed(sleepTick, delay);
+    }
+
+    private void onSleepFadeStep() {
+        if (!sleepFading) return;
+        sleepFade = Math.max(0f, sleepFade - 1f / SLEEP_FADE_STEPS);
+        updateVolume();
+        if (sleepFade <= 0f || (!wantPlaying && !interrupted)) {
+            pausePlayback(); // zamanlayıcıyı da temizler, ses çarpanını geri 1 yapar
+            return;
+        }
+        handler.postDelayed(sleepFadeStep, SLEEP_FADE_MS / SLEEP_FADE_STEPS);
+    }
+
+    /** Zamanlayıcı açıksa kalan dakika (yukarı yuvarlanmış), kapalıysa 0. */
+    private int sleepMinutesLeft() {
+        long end = RadioState.sleepEnd();
+        if (end == 0L) return 0;
+        long left = Math.max(0L, end - System.currentTimeMillis());
+        return (int) ((left + 59999L) / 60000L);
+    }
+
+    private String sleepLabel() {
+        if (RadioState.sleepEnd() == 0L) return "";
+        if (sleepFading) return "Kapanıyor…";
+        return sleepMinutesLeft() + " dk sonra kapanır";
+    }
+
     // ---------------------------------------------------------------- durum
 
     @Override
@@ -528,9 +634,12 @@ public class RadioService extends Service implements RadioState.Listener,
                 .setState(state, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
                 .build());
         String[] t = RadioState.split(RadioState.track());
+        // Yeni Android sürümlerinde medya denetimi bildirim alt yazısını göstermez; kalan süreyi sanatçı satırına ekliyoruz.
+        String sleep = sleepLabel();
+        String artist = sleep.isEmpty() ? t[1] : t[1] + " · " + sleep;
         MediaMetadata.Builder meta = new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, t[0])
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, t[1])
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
                 .putString(MediaMetadata.METADATA_KEY_ALBUM, "Yeni Medya FM · Online Radyo");
         Bitmap art = currentArt();
         if (art != null) meta.putBitmap(MediaMetadata.METADATA_KEY_ART, art);
@@ -545,6 +654,8 @@ public class RadioService extends Service implements RadioState.Listener,
                 : s == RadioState.LOADING ? "Bağlanıyor…"
                 : s == RadioState.ERROR ? "Bağlantı yok"
                 : s == RadioState.PLAYING ? "Canlı yayın" : "Yeni Medya FM";
+        String sleep = sleepLabel();
+        if (!sleep.isEmpty()) sub = sub + " · " + sleep;
 
         Intent open = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent content = PendingIntent.getActivity(this, 0, open,
@@ -624,6 +735,8 @@ public class RadioService extends Service implements RadioState.Listener,
         wantPlaying = false;
         interrupted = false;
         handler.removeCallbacksAndMessages(null);
+        sleepFading = false;
+        RadioState.setSleepEnd(0L);
         releasePlayer();
         unregisterNoisy();
         if (wifiLock != null && wifiLock.isHeld()) wifiLock.release();

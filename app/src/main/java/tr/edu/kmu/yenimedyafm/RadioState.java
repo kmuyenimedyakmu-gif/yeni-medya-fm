@@ -14,11 +14,14 @@ final class RadioState {
     interface Listener {
         void onStatusChanged(int status);
         void onTrackChanged(String rawTitle);
+        /** Uyku zamanlayıcısının bitiş anı (System.currentTimeMillis), kapalıysa 0. */
+        default void onSleepChanged(long endAt) {}
     }
 
     private static final List<Listener> LISTENERS = new CopyOnWriteArrayList<>();
     private static int status = IDLE;
     private static String track = "";
+    private static long sleepEnd = 0L;
     static volatile float volume = 0.78f;
 
     private RadioState() {}
@@ -26,6 +29,14 @@ final class RadioState {
     static int status() { return status; }
 
     static String track() { return track; }
+
+    static long sleepEnd() { return sleepEnd; }
+
+    static void setSleepEnd(long endAt) {
+        if (sleepEnd == endAt) return;
+        sleepEnd = endAt;
+        for (Listener l : LISTENERS) l.onSleepChanged(endAt);
+    }
 
     static String statusName(int s) {
         switch (s) {
