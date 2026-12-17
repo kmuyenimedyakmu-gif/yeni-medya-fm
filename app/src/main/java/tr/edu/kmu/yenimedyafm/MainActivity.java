@@ -154,6 +154,11 @@ public class MainActivity extends Activity implements RadioState.Listener {
         js("YMFM.onTrack(" + JSONObject.quote(rawTitle) + ")");
     }
 
+    @Override
+    public void onSleepChanged(long endAt) {
+        js("YMFM.onSleep && YMFM.onSleep(" + endAt + ")");
+    }
+
     private void js(String code) {
         if (web != null && pageReady) web.evaluateJavascript("window.YMFM && " + code, null);
     }
@@ -187,6 +192,20 @@ public class MainActivity extends Activity implements RadioState.Listener {
         @JavascriptInterface
         public void pause() {
             runOnUiThread(() -> sendToService(RadioService.ACTION_PAUSE));
+        }
+
+        /** Uyku zamanlayıcısı: dakika > 0 kurar (radyo kapalıysa çalmaya da başlar), 0 iptal eder. */
+        @JavascriptInterface
+        public void setSleep(int minutes) {
+            final int m = Math.max(0, Math.min(24 * 60, minutes));
+            runOnUiThread(() -> {
+                if (m > 0) askNotificationPermissionOnce();
+                else if (RadioState.sleepEnd() == 0L) return; // kapatılacak bir şey yok, servisi uyandırma
+                Intent i = new Intent(MainActivity.this, RadioService.class)
+                        .setAction(RadioService.ACTION_SLEEP)
+                        .putExtra(RadioService.EXTRA_MINUTES, m);
+                startForegroundService(i);
+            });
         }
 
         @JavascriptInterface
@@ -261,6 +280,7 @@ public class MainActivity extends Activity implements RadioState.Listener {
                 return new JSONObject()
                         .put("status", RadioState.statusName(RadioState.status()))
                         .put("track", RadioState.track())
+                        .put("sleepEnd", RadioState.sleepEnd())
                         .toString();
             } catch (Exception e) {
                 return "{}";
