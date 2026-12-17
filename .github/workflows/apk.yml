@@ -3,6 +3,7 @@ name: APK oluştur
 on:
   push:
     branches: [main, master]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -34,6 +35,8 @@ jobs:
           path: YeniMedyaFM.apk
 
       - name: APK'yı Releases sayfasına koy (telefondan indirmek için)
+        # Yalnızca ana dal: deneme (pull request) derlemeleri herkesin indirdiği sürümün üzerine yazmasın.
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
