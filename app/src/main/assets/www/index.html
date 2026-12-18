@@ -54,6 +54,61 @@
   .side-tab::after{content:"";position:absolute;left:2px;top:50%;width:3px;height:14px;margin-top:-7px;border-radius:2px;background:rgba(255,255,255,.28);transition:background .3s,box-shadow .3s}
   .has-track .side-tab::after{background:var(--lime);box-shadow:0 0 6px rgba(195,240,106,.8)}
   .side-tab:active{left:-4px;width:5px;filter:brightness(.92)}
+  .deck-tab{top:176px;height:34px;background:linear-gradient(90deg,#3A2E27,#5A463A)}
+  .side-tab.deck-tab::after,.has-track .side-tab.deck-tab::after{height:5px;margin-top:-2.5px;border-radius:50%;width:5px;left:1px;background:rgba(255,255,255,.3);box-shadow:none}
+  .decked .side-tab.deck-tab::after{background:var(--lime);box-shadow:0 0 6px rgba(195,240,106,.8)}
+  .radio.decked .face{visibility:hidden}
+  .deck{display:none;position:absolute;left:11px;right:11px;top:11px;bottom:11px;z-index:3;flex-direction:column;overflow:hidden;
+    border-radius:24px;padding:13px 13px 12px;color:#F3E6D3;
+    background:repeating-linear-gradient(92deg,rgba(255,255,255,.035) 0 3px,rgba(0,0,0,.05) 3px 7px,rgba(255,255,255,0) 7px 13px),
+      linear-gradient(180deg,#83522F,#5F3A22);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.3)}
+  .radio.decked .deck{display:flex;animation:deckIn .32s cubic-bezier(.2,1.2,.4,1)}
+  @keyframes deckIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+  .deck-top{display:flex;justify-content:space-between;align-items:center;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.14em;color:#E9CFAE}
+  .deck-top button{font:inherit;letter-spacing:.12em;color:#2B2521;background:#E9CFAE;border:0;border-radius:8px;padding:6px 9px;cursor:pointer}
+  .deck-top button:active{transform:translateY(1px)}
+  .deck-stage{flex:1;display:grid;place-items:center;min-height:0;padding:6px 0}
+  .tt{position:relative;width:min(80%,290px);aspect-ratio:1;margin-right:12%}
+  .platter{position:absolute;inset:-3%;border-radius:50%;background:radial-gradient(circle,#9C9C9C 0 62%,#C9C9C9 63%,#7E7E7E 70%);box-shadow:0 6px 14px rgba(0,0,0,.4)}
+  .platter::after{content:"";position:absolute;inset:0;border-radius:50%;
+    background:repeating-conic-gradient(rgba(255,255,255,.55) 0 2deg,transparent 2deg 6deg);
+    -webkit-mask:radial-gradient(circle,transparent 0 47.5%,#000 48% 50%,transparent 50.5%);mask:radial-gradient(circle,transparent 0 47.5%,#000 48% 50%,transparent 50.5%)}
+  .vinyl{position:absolute;inset:0;border-radius:50%;cursor:pointer;will-change:transform;
+    background:repeating-radial-gradient(circle,#161311 0 1px,#221D1A 1.5px 2.6px),#1A1614;
+    box-shadow:inset 0 0 0 2px #0E0C0B,inset 0 0 0 6px #1E1A17}
+  .vinyl::before{content:"";position:absolute;inset:0;border-radius:50%;
+    background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.09) 12%,transparent 18% 58%,rgba(255,255,255,.07) 62%,transparent 68%)}
+  .vlabel{position:absolute;left:32%;top:32%;width:36%;height:36%;border-radius:50%;overflow:hidden;
+    background:var(--coral) center/cover no-repeat;display:grid;place-items:center;text-align:center;
+    font-family:'Space Mono',monospace;font-weight:700;color:#FFF3E6;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+  .vlabel b{display:block;font-size:9px;letter-spacing:.12em;line-height:1.25}
+  .vlabel small{display:block;margin-top:2px;font-size:7px;letter-spacing:.16em;opacity:.8}
+  .vlabel.art b,.vlabel.art small{display:none}
+  .vlabel::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#F2F2F2,#8A8A8A)}
+  .sheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:linear-gradient(135deg,rgba(255,255,255,.13),transparent 40%,transparent 60%,rgba(255,255,255,.05))}
+  .arm-base{position:absolute;left:104%;top:4%;width:15%;height:15%;margin:-7.5% 0 0 -7.5%;border-radius:50%;
+    background:radial-gradient(circle at 40% 35%,#EDEDED,#8D8D8D 60%,#6A6A6A);box-shadow:0 3px 6px rgba(0,0,0,.4);z-index:2}
+  .arm{position:absolute;left:104%;top:4%;width:3.2%;height:80%;margin-left:-1.6%;transform-origin:50% 0;z-index:3;cursor:pointer;
+    transform:rotate(-2deg);transition:transform .95s cubic-bezier(.45,.05,.3,1),filter .2s;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.45))}
+  .arm::before{content:"";position:absolute;left:-200%;right:-200%;top:0;bottom:-6%}
+  .arm i{position:absolute;left:0;right:0;top:0;bottom:9%;border-radius:4px;background:linear-gradient(90deg,#9A9A9A,#EFEFEF 45%,#A8A8A8)}
+  .arm b{position:absolute;left:-90%;width:280%;bottom:0;height:13%;border-radius:3px 3px 5px 5px;background:linear-gradient(#3A3330,#1F1A18);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+  .arm b::after{content:"";position:absolute;left:44%;bottom:-3px;width:12%;height:4px;background:#C9C9C9;border-radius:0 0 1px 1px}
+  .arm.up{filter:drop-shadow(5px 9px 4px rgba(0,0,0,.35))}
+  .arm.on{transform:rotate(17.5deg)}
+  .deck-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .deck-now{min-width:0;flex:1;font-size:11.5px;font-weight:600;color:#F3E6D3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .deck-now span{display:block;font-family:'Space Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.14em;color:#E9CFAE;margin-bottom:2px}
+  .rpm{display:flex;flex:none;border-radius:9px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(233,207,174,.5)}
+  .rpm button{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:#E9CFAE;background:none;border:0;padding:6px 8px;cursor:pointer}
+  .rpm button.on{background:#E9CFAE;color:#2B2521}
+  .deck-lamp{width:7px;height:7px;border-radius:50%;background:#5A2A20;flex:none;transition:background .3s,box-shadow .3s}
+  .deck-lamp.on{background:#FF5A45;box-shadow:0 0 7px rgba(255,90,69,.9)}
+  @media (prefers-reduced-motion:reduce){.arm{transition:none}.radio.decked .deck{animation:none}}
 
   .face{background:var(--face);border-radius:24px;padding:16px 17px 13px;
     box-shadow:inset 0 -3px 0 rgba(0,0,0,.04),0 2px 0 rgba(120,40,30,.18)}
@@ -428,6 +483,24 @@
     <div class="antenna" aria-hidden="true"><div class="rod"></div><div class="base"></div></div>
     <div class="body">
       <button class="side-tab" id="nowBtn" aria-label="Çalan parça hakkında bilgi" aria-haspopup="dialog"></button>
+      <button class="side-tab deck-tab" id="deckBtn" aria-label="Pikap görünümü"></button>
+      <div class="deck" id="deck" aria-hidden="true" aria-label="Pikap">
+        <div class="deck-top"><span>YM — LP · STEREO</span><button id="deckBack">RADYOYA DÖN</button></div>
+        <div class="deck-stage">
+          <div class="tt">
+            <div class="platter"></div>
+            <div class="vinyl" id="vinyl"><div class="vlabel" id="vLabel"><span><b>YENİ MEDYA<br>FM</b><small>33⅓ · CANLI</small></span></div></div>
+            <div class="sheen"></div>
+            <div class="arm-base"></div>
+            <div class="arm" id="arm" role="button" tabindex="0" aria-label="İğneyi indir ya da kaldır"><i></i><b></b></div>
+          </div>
+        </div>
+        <div class="deck-foot">
+          <span class="deck-lamp" id="deckLamp"></span>
+          <div class="deck-now" id="deckNow"><span>ŞİMDİ ÇALIYOR</span>Yeni Medya FM</div>
+          <div class="rpm" id="rpm"><button data-r="33" class="on">33</button><button data-r="45">45</button></div>
+        </div>
+      </div>
       <div class="face">
         <div class="face-top"><span class="ym" id="ymTag">YM — 01</span><span class="face-right"><span class="dashes" id="slots"><i role="button" tabindex="0" aria-label="1. simge yuvası"></i><i role="button" tabindex="0" aria-label="2. simge yuvası"></i><i role="button" tabindex="0" aria-label="3. simge yuvası"></i></span><button class="sleep-btn" id="sleepBtn" aria-label="Uyku zamanlayıcısı"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="sleepLeft"></span></button></span></div>
         <div class="picker" id="picker" role="dialog" aria-label="Simge seç"><div class="picker-head"><span id="pickerTitle">SİMGE SEÇ</span><button id="pickerClear">ÇİZGİYE DÖN</button></div><div class="picker-grid" id="pickerGrid"></div><div class="picker-cap" id="pickerCap">Müzik tarihinden bir simge seç.</div></div>
@@ -599,6 +672,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var app = $('app');
   var state = 'idle';
+  var deckHook = null;
   var volume = 78;
   var current = { title: 'Yeni Medya FM', artist: 'Online Radyo' };
   var lastRaw = '';
@@ -1415,6 +1489,7 @@
   var WAVE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.5 10c3-1 6-1 9 .5M8 13.2c2.5-.8 5-.7 7.5.5M8.8 16.2c2-.5 3.9-.4 5.7.4"/></svg>';
   function fact(label, val, wide) { return val ? '<div' + (wide ? ' class="wide"' : '') + '><small>' + label + '</small><b>' + esc(val) + '</b></div>' : ''; }
   function renderNow() {
+    if (deckHook) deckHook();
     if (!nowOpen) return;
     loadWiki();
     var b = $('nowBody');
@@ -2031,6 +2106,146 @@
     document.addEventListener('visibilitychange', function () { if (document.hidden && active >= 0) close(); });
   })();
 
+
+  /* ---------- pikap görünümü ---------- */
+  (function () {
+    var radio = document.querySelector('.radio'), deck = $('deck'), arm = $('arm'), vinyl = $('vinyl');
+    if (!deck || !arm) return;
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var open = false, armOn = false, busy = false, rpm = load('ymfm.rpm', 33) === 45 ? 45 : 33;
+    var angle = 0, speed = 0, last = 0, raf = 0, timers = [], noise = null, lastArt = null;
+    function later(f, ms) { timers.push(setTimeout(f, ms)); }
+    function clearLater() { timers.forEach(clearTimeout); timers = []; }
+    function live() { return state === 'playing' || state === 'loading'; }
+
+    /* ses: iğne inince küçük bir tok ses ve cızırtı */
+    function drop() {
+      var ctx = sfx.get();
+      if (!ctx) return;
+      try {
+        var now = ctx.currentTime;
+        var o = ctx.createOscillator(), og = ctx.createGain();
+        o.frequency.setValueAtTime(90, now); o.frequency.exponentialRampToValueAtTime(45, now + 0.09);
+        og.gain.setValueAtTime(0.0001, now); og.gain.exponentialRampToValueAtTime(0.12, now + 0.008); og.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+        o.connect(og); og.connect(ctx.destination); o.start(now); o.stop(now + 0.14);
+        if (!noise) {
+          var len = Math.floor(ctx.sampleRate * 1.4);
+          noise = ctx.createBuffer(1, len, ctx.sampleRate);
+          var d = noise.getChannelData(0), pop = 0;
+          for (var i = 0; i < len; i++) {
+            if (Math.random() < 0.0009) pop = 0.6 + Math.random() * 0.4;
+            pop *= 0.96;
+            d[i] = (Math.random() * 2 - 1) * 0.18 + (Math.random() * 2 - 1) * pop;
+          }
+        }
+        var src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+        src.buffer = noise;
+        bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 0.7;
+        g.gain.setValueAtTime(0.0001, now + 0.02); g.gain.exponentialRampToValueAtTime(0.09, now + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+        src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+        src.start(now + 0.02); src.stop(now + 1.4);
+        sfx.rest();
+      } catch (e) {}
+    }
+
+    /* dönme: yalnızca pikap açıkken ve plak dönerken çalışır */
+    function frame(t) {
+      raf = 0;
+      if (!open || document.hidden) return;
+      var dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
+      var target = (armOn && state === 'playing') ? rpm * 6 : (armOn && state === 'loading' ? rpm * 2 : 0);
+      speed += (target - speed) * Math.min(1, dt * (target > speed ? 1.8 : 1.2));
+      if (target === 0 && speed < 2) speed = 0;
+      angle = (angle + speed * dt) % 360;
+      vinyl.style.transform = 'rotate(' + angle.toFixed(2) + 'deg)';
+      if (speed > 0 || target > 0) raf = requestAnimationFrame(frame);
+      else last = 0;
+    }
+    function spin() { if (calm) return; if (!raf && open) { last = 0; raf = requestAnimationFrame(frame); } }
+
+    function paintArm(on, anim) {
+      armOn = on;
+      if (!anim || calm) { arm.classList.remove('up'); arm.classList.toggle('on', on); $('deckLamp').classList.toggle('on', on && live()); spin(); return; }
+      busy = true; clearLater();
+      arm.classList.add('up');
+      later(function () { arm.classList.toggle('on', on); }, 160);
+      later(function () {
+        arm.classList.remove('up');
+        busy = false;
+        if (on) drop();
+        $('deckLamp').classList.toggle('on', on && live());
+        spin();
+      }, on ? 1180 : 1100);
+      spin();
+    }
+
+    /* kullanıcı iğneye ya da plağa dokununca */
+    function toggleNeedle() {
+      if (busy) return;
+      if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
+      if (armOn) { paintArm(false, true); if (live()) pause(); }
+      else { paintArm(true, true); later(function () { if (!live()) play(); }, calm ? 0 : 1150); }
+    }
+    arm.addEventListener('click', function (e) { e.stopPropagation(); toggleNeedle(); });
+    arm.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleNeedle(); } });
+    vinyl.addEventListener('click', toggleNeedle);
+
+    function paintInfo() {
+      var u = current.art || '', lab = $('vLabel');
+      if (u !== lastArt) {
+        lastArt = u;
+        lab.style.backgroundImage = u ? 'url("' + u.replace(/"/g, '%22') + '")' : '';
+        lab.classList.toggle('art', !!u);
+      }
+      $('deckNow').innerHTML = '<span>' + (live() ? 'ŞİMDİ ÇALIYOR' : 'İĞNEYİ PLAĞA KOY') + '</span>';
+      $('deckNow').appendChild(document.createTextNode(lastRaw ? current.title + ' · ' + current.artist : 'Yeni Medya FM · Online Radyo'));
+    }
+
+    /* yayının durumu değişince (bildirimden durdurma dahil) iğneyi ona uydur */
+    deckHook = function () {
+      if (!open) return;
+      paintInfo();
+      $('deckLamp').classList.toggle('on', armOn && live());
+      if (!busy && armOn !== live() && state !== 'loading') paintArm(live(), true);
+      spin();
+    };
+
+    function rpmPaint() {
+      var b = $('rpm').querySelectorAll('button');
+      for (var i = 0; i < b.length; i++) b[i].classList.toggle('on', +b[i].getAttribute('data-r') === rpm);
+    }
+    $('rpm').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null;
+      if (!b) return;
+      rpm = +b.getAttribute('data-r'); store('ymfm.rpm', rpm); rpmPaint(); spin();
+    });
+    rpmPaint();
+
+    function setOpen(b) {
+      if (b === open) return;
+      open = b; clearLater(); busy = false;
+      radio.classList.toggle('decked', b);
+      deck.setAttribute('aria-hidden', b ? 'false' : 'true');
+      if (b) {
+        angle = Math.random() * 360; speed = 0;
+        vinyl.style.transform = 'rotate(' + angle + 'deg)';
+        arm.classList.remove('on', 'up'); armOn = false;
+        $('deckLamp').classList.remove('on');
+        paintInfo();
+        /* yayın zaten çalıyorsa iğne kendiliğinden gelir, ses hiç kesilmez */
+        if (live()) later(function () { if (open && live()) paintArm(true, true); }, calm ? 0 : 380);
+      } else {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        speed = 0; last = 0;
+      }
+    }
+    $('deckBtn').addEventListener('click', function () {
+      if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+      setOpen(!open);
+    });
+    $('deckBack').addEventListener('click', function () { setOpen(false); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) spin(); });
+  })();
 
   /* native → web */
   window.YMFM = {
