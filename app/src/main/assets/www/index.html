@@ -329,6 +329,15 @@
   .now-empty p{margin-top:6px;font-size:13.5px;color:#7E7366;line-height:1.45}
   .now-empty button{margin-top:16px;border:none;border-radius:999px;padding:11px 18px;font:inherit;font-size:13.5px;font-weight:700;color:#fff;cursor:pointer;
     background:radial-gradient(circle at 40% 30%,#FF7A69,var(--coral) 60%,#E24A3B);box-shadow:0 3px 0 var(--coral-dd)}
+  .now-wiki{margin-top:16px;padding:14px 15px 13px;border-radius:18px;background:#FFF9F0;border:1.5px solid #EDE1CF}
+  .now-wiki+.now-wiki{margin-top:10px}
+  .now-wiki h4{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+  .now-wiki h4 img{width:38px;height:38px;flex:none;border-radius:50%;object-fit:cover;box-shadow:0 2px 6px rgba(80,45,25,.25)}
+  .now-wiki h4 small{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;color:#A39684}
+  .now-wiki p{margin-top:9px;font-size:13.5px;line-height:1.55;color:#4A413A;user-select:text;-webkit-user-select:text}
+  .now-wiki button{margin-top:9px;border:none;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--coral-d);cursor:pointer}
+  .now-wiki.wait p,.now-wiki.none p{color:#8C8073}
+  .now-wiki.wait p{animation:blink 1.4s infinite}
   .now-src{margin-top:14px;text-align:center;font-size:11px;color:#A39684;line-height:1.4}
   .toast{position:fixed;z-index:30;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:#2B2521;color:#FCF3E4;
     padding:10px 16px;border-radius:999px;font-size:12.5px;transition:all .25s;pointer-events:none}
@@ -1214,6 +1223,100 @@
     this.setAttribute('aria-expanded', open);
   });
 
+  /* ---------- Vikipedi: şarkının hikâyesi ve sanatçı (önce Türkçe, yoksa İngilizce) ---------- */
+  var wikiCache = load('ymfm.wiki', {});
+  var MUSIC = /(singer|band|musician|rapper|composer|songwriter|group|duo|trio|producer|dj|vocalist|guitarist|pianist|orchestra|ensemble|şarkıcı|grup|müzisyen|besteci|söz yazarı|rapçi|vokalist|gitarist|piyanist|orkestra|topluluğu|yorumcu|müzik)/i;
+  var SONG = /(song|single|track|recorded|album|şarkı|single|teklisi|parça|albüm|beste)/i;
+  var DISAMB = /(may refer to|anlamlarına gelebilir|anlamına gelebilir|şunlardan birini)/i;
+  function bare(t) { return norm(String(t || '').replace(/\s*\([^)]*\)\s*$/, '')); }
+  function firstArtist(a) { return String(a || '').split(/\s*(?:,|&|\/|;| feat\.? | ft\.? | featuring | x | ve | and )\s*/i)[0].trim(); }
+  function short(t) {
+    t = String(t || '').replace(/\s+/g, ' ').trim();
+    if (t.length <= 520) return t;
+    var cut = t.slice(0, 520), i = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+    return (i > 200 ? cut.slice(0, i + 1) : cut.replace(/\s+\S*$/, '') + '…');
+  }
+  function wikiAsk(lang, q) {
+    return fetch('https://' + lang + '.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*' +
+      '&generator=search&gsrlimit=6&gsrsearch=' + encodeURIComponent(q) +
+      '&prop=extracts|pageimages|info&exintro=1&explaintext=1&exlimit=max&piprop=thumbnail&pithumbsize=240&inprop=url')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var ps = (j.query && j.query.pages) || [];
+        ps.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
+        return ps;
+      });
+  }
+  function wikiPick(pages, want, test) {
+    for (var i = 0; i < pages.length; i++) {
+      var p = pages[i], ex = p.extract || '';
+      if (ex.length < 40 || DISAMB.test(ex) || bare(p.title) !== want || !test(ex)) continue;
+      return { title: p.title, text: short(ex), url: p.fullurl || '', img: p.thumbnail ? p.thumbnail.source : '' };
+    }
+    return null;
+  }
+  function wikiFind(queries, want, test) {
+    var langs = ['tr', 'en'], i = 0;
+    function next() {
+      if (i >= langs.length) return Promise.resolve(null);
+      var lang = langs[i++];
+      return wikiAsk(lang, queries[0]).then(function (ps) {
+        var hit = wikiPick(ps, want, test);
+        if (hit || !queries[1]) return hit;
+        return wikiAsk(lang, queries[1]).then(function (ps2) { return wikiPick(ps2, want, test); });
+      }).then(function (hit) {
+        if (hit) { hit.lang = lang; return hit; }
+        return next();
+      });
+    }
+    return next();
+  }
+  function findWiki(artist, title) {
+    var a = firstArtist(artist), t = cleanTitle(title);
+    var key = norm(a) + '|' + norm(t);
+    if (Object.prototype.hasOwnProperty.call(wikiCache, key)) return Promise.resolve(wikiCache[key]);
+    var na = norm(a);
+    var song = wikiFind(['"' + t + '" ' + a, t + ' ' + a + ' song'], norm(t), function (ex) {
+      var n = norm(ex); return SONG.test(ex) && (n.indexOf(na) >= 0 || n.indexOf(norm(artist)) >= 0);
+    });
+    var who = wikiFind([a, a + ' müzisyen'], na, function (ex) { return MUSIC.test(ex); });
+    return Promise.all([song, who]).then(function (r) {
+      var w = { song: r[0], artist: r[1] };
+      wikiCache[key] = w;
+      var keys = Object.keys(wikiCache);
+      if (keys.length > 150) delete wikiCache[keys[0]];
+      store('ymfm.wiki', wikiCache);
+      return w;
+    }, function () { return { failed: true }; });
+  }
+  function wikiBlock(cls, head, sub, img, body, url) {
+    return '<div class="now-wiki ' + cls + '"><h4>' + (img ? '<img src="' + esc(img) + '" alt="">' : '') +
+      '<span>' + esc(head) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></h4>' +
+      '<p>' + esc(body) + '</p>' + (url ? '<button data-w="' + esc(url) + '">Vikipedi’de devamını oku</button>' : '') + '</div>';
+  }
+  function wikiHtml() {
+    var w = current.wiki;
+    if (!w || w === 'loading') return wikiBlock('wait', 'Şarkının hikâyesi', '', '', 'Vikipedi’de aranıyor…', '');
+    if (w.failed) return wikiBlock('none', 'Vikipedi', '', '', 'Vikipedi’ye şu an ulaşılamadı. İnternet bağlantını kontrol edip paneli yeniden açabilirsin.', '');
+    var out = '';
+    var src = function (h) { return h.lang === 'en' ? 'İNGİLİZCE VİKİPEDİ' : 'VİKİPEDİ'; };
+    if (w.song) out += wikiBlock('', 'Şarkının hikâyesi', src(w.song), '', w.song.text, w.song.url);
+    if (w.artist) out += wikiBlock('', w.artist.title.replace(/\s*\([^)]*\)\s*$/, ''), 'SANATÇI · ' + src(w.artist), w.artist.img, w.artist.text, w.artist.url);
+    if (!w.song && !w.artist) out = wikiBlock('none', 'Vikipedi', '', '', 'Bu şarkı ve sanatçı için Vikipedi’de bir madde bulunamadı. Az bilinen parçalarda bu sık olur.', '');
+    else if (!w.song) out = wikiBlock('none', 'Şarkının hikâyesi', '', '', 'Bu şarkının kendine ait bir Vikipedi maddesi yok. Aşağıda sanatçıyı tanıyabilirsin.', '') + out;
+    return out;
+  }
+  function loadWiki() {
+    if (!lastRaw || current.artist === 'Yeni Medya FM' || current.wiki) return;
+    var token = lastRaw;
+    current.wiki = 'loading';
+    findWiki(current.artist, current.title).then(function (w) {
+      if (lastRaw !== token) return;
+      current.wiki = w;
+      renderNow();
+    });
+  }
+
   /* ---------- çalan parça paneli ---------- */
   var nowOpen = false;
   var SEARCH = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>';
@@ -1222,6 +1325,7 @@
   function fact(label, val, wide) { return val ? '<div' + (wide ? ' class="wide"' : '') + '><small>' + label + '</small><b>' + esc(val) + '</b></div>' : ''; }
   function renderNow() {
     if (!nowOpen) return;
+    loadWiki();
     var b = $('nowBody');
     if (!lastRaw) {
       var on = state === 'playing' || state === 'loading';
@@ -1244,14 +1348,17 @@
       '<div class="now-title">' + esc(current.title) + '</div>' +
       '<div class="now-artist">' + esc(current.artist) + '</div></div></div>' +
       (facts ? '<div class="now-facts">' + facts + '</div>' : '') +
+      (song ? wikiHtml() : '') +
       (current.time ? '<div class="now-since"><span>BAŞLADIĞI SAAT</span><b>' + esc(current.time) + '</b></div>' : '') +
       (song ? '<div class="now-acts">' +
         '<button class="now-act' + (fav ? ' on' : '') + '" id="nowFav" aria-pressed="' + fav + '">' + HEART + (fav ? 'Sevdiklerimde' : 'Sevdiklerime ekle') + '</button>' +
         '<button class="now-act" data-q="yt">' + PLAYI + 'YouTube</button>' +
         '<button class="now-act" data-q="sp">' + WAVE + 'Spotify</button></div>' : '') +
       '<p class="now-src">' + (song
-        ? (current.info === null ? 'Kapak ve albüm bilgisi aranıyor…' : (current.info && current.info.art ? 'Şarkı adı yayından, kapak ve albüm bilgisi Apple Music kataloğundan geliyor.' : 'Şarkı adı yayından geliyor. Bu parçanın kapağı ve albüm bilgisi bulunamadı.'))
+        ? (current.info === null ? 'Kapak ve albüm bilgisi aranıyor…' : (current.info && current.info.art ? 'Şarkı adı yayından, kapak ve albüm bilgisi Apple Music kataloğundan, tanıtım yazıları Vikipedi’den geliyor.' : 'Şarkı adı yayından, tanıtım yazıları Vikipedi’den geliyor. Bu parçanın kapağı ve albüm bilgisi bulunamadı.'))
         : 'Bu bir şarkı değil, yayının kendi bilgisi.') + '</p>';
+    var ws = b.querySelectorAll('[data-w]');
+    for (var k = 0; k < ws.length; k++) ws[k].addEventListener('click', function () { openExternal(this.getAttribute('data-w')); });
     var fb = $('nowFav');
     if (fb) fb.addEventListener('click', function () {
       var added = toggleFav(current);
