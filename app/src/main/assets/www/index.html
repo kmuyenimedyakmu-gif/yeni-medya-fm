@@ -154,6 +154,15 @@
   .motto{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:10px;font-weight:500;letter-spacing:.2em;color:#8E8275}
   .screw{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#E9DDCB,#C9BBA6);position:relative;flex:none}
   .screw::after{content:"";position:absolute;left:2px;right:2px;top:4.5px;height:1px;background:#9F907C}
+  .screw::before{content:"";position:absolute;left:-13px;right:-13px;top:-13px;bottom:-13px}
+  .motto{position:relative}
+  .motto .screw{transition:transform .22s cubic-bezier(.3,1.5,.5,1),box-shadow .22s;touch-action:manipulation}
+  .motto .screw.loose{box-shadow:0 2px 2px rgba(80,55,30,.25)}
+  .motto .plate{display:inline-block;transform-origin:8% 50%;transition:transform .55s cubic-bezier(.3,1.5,.5,1),opacity .4s}
+  .motto .note{position:absolute;left:0;right:0;top:50%;margin-top:-7px;text-align:center;font-family:'Space Mono',monospace;font-size:10px;
+    letter-spacing:.12em;color:#4A413A;opacity:0;transition:opacity .35s;pointer-events:none}
+  .motto.open .plate{transform:translateY(9px) rotate(6deg);opacity:.45}
+  .motto.open .note{opacity:1;transition-delay:.25s}
 
   /* ---------- recent ---------- */
   .recent{padding:15px 18px 17px;color:#FFF3E6}
@@ -400,7 +409,7 @@
           </div>
         </div>
 
-        <div class="motto"><span class="screw"></span>ÖZGÜR SESLER, TEK FREKANS.<span class="screw"></span></div>
+        <div class="motto" id="motto"><span class="screw" aria-hidden="true"></span><span class="plate">ÖZGÜR SESLER, TEK FREKANS.</span><span class="note" aria-hidden="true">Beyaz tavşanı takip et.</span><span class="screw" aria-hidden="true"></span></div>
       </div>
 
       <div class="recent" id="recent">
@@ -1403,6 +1412,26 @@
     });
   })();
 
+  /* ---------- gizli oyunların ortak ses bağlamı (kullanılmayınca askıya alınır) ---------- */
+  var sfx = (function () {
+    var ctx = null, idle = 0;
+    return {
+      get: function () {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try {
+          if (!ctx) ctx = new AC();
+          if (ctx.state === 'suspended') ctx.resume();
+        } catch (e) { return null; }
+        return ctx;
+      },
+      rest: function () {
+        clearTimeout(idle);
+        idle = setTimeout(function () { try { ctx && ctx.suspend(); } catch (e) {} }, 1500);
+      }
+    };
+  })();
+
   /* ---------- anten: dokununca yay gibi sallanır, kısa bir cızırtı çıkarır ---------- */
   (function () {
     var ant = document.querySelector('.antenna');
@@ -1428,13 +1457,12 @@
       raf = requestAnimationFrame(step);
     }
 
-    var ctx = null, noise = null, idle = 0;
+    var noise = null;
     function crackle(power) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
+      var ctx = sfx.get();
+      if (!ctx) return;
       try {
-        if (!ctx) {
-          ctx = new AC();
+        if (!noise) {
           var len = Math.floor(ctx.sampleRate * 0.5);
           noise = ctx.createBuffer(1, len, ctx.sampleRate);
           var d = noise.getChannelData(0), pop = 0;
@@ -1444,7 +1472,6 @@
             d[i] = (Math.random() * 2 - 1) * (0.45 + 0.55 * Math.random()) + (Math.random() * 2 - 1) * pop;
           }
         }
-        if (ctx.state === 'suspended') ctx.resume();
         var now = ctx.currentTime, dur = 0.28 + 0.22 * power;
         var src = ctx.createBufferSource();
         src.buffer = noise;
@@ -1462,8 +1489,7 @@
         g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
         src.connect(band); band.connect(g); g.connect(ctx.destination);
         src.start(now); src.stop(now + dur + 0.02);
-        clearTimeout(idle);
-        idle = setTimeout(function () { try { ctx.suspend(); } catch (e) {} }, 1500);
+        sfx.rest();
       } catch (e) {}
     }
 
@@ -1476,6 +1502,70 @@
       crackle(power);
       if (navigator.vibrate) { try { navigator.vibrate(6); } catch (err) {} }
       if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+    });
+  })();
+
+  /* ---------- vidalar: üçer kez çevrilince gevşer, plaka eğilip altındaki not görünür ---------- */
+  (function () {
+    var motto = $('motto');
+    if (!motto) return;
+    var screws = motto.querySelectorAll('.screw');
+    var TURNS = 3, turns = [0, 0], busy = false, back = 0;
+
+    function tick(low) {
+      var ctx = sfx.get();
+      if (!ctx) return;
+      try {
+        var now = ctx.currentTime;
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(low ? 190 : 1900 + Math.random() * 500, now);
+        o.frequency.exponentialRampToValueAtTime(low ? 90 : 700, now + (low ? 0.12 : 0.035));
+        g.gain.setValueAtTime(low ? 0.22 : 0.12, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + (low ? 0.16 : 0.045));
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.2);
+        sfx.rest();
+      } catch (e) {}
+    }
+
+    function draw(i) {
+      var t = turns[i], loose = t >= TURNS;
+      screws[i].style.transform = 'rotate(' + (-90 * t) + 'deg)' + (loose ? ' translateY(-1px) scale(1.08)' : '');
+      screws[i].classList.toggle('loose', loose);
+    }
+
+    function reset() {
+      motto.classList.remove('open');
+      setTimeout(function () {
+        turns = [0, 0]; draw(0); draw(1);
+        tick(false);
+        busy = false;
+      }, 600);
+    }
+
+    Array.prototype.forEach.call(screws, function (sc, i) {
+      sc.addEventListener('click', function () {
+        if (busy) return;
+        clearTimeout(back);
+        if (turns[i] >= TURNS) return;
+        turns[i]++;
+        draw(i);
+        tick(false);
+        if (navigator.vibrate) { try { navigator.vibrate(5); } catch (e) {} }
+        if (turns[0] >= TURNS && turns[1] >= TURNS) {
+          busy = true;
+          setTimeout(function () {
+            motto.classList.add('open');
+            tick(true);
+            if (navigator.vibrate) { try { navigator.vibrate(14); } catch (e) {} }
+            setTimeout(reset, 4200);
+          }, 180);
+        } else {
+          // yarım bırakılan vidalar bir süre sonra kendiliğinden sıkışır
+          back = setTimeout(function () { turns = [0, 0]; draw(0); draw(1); }, 8000);
+        }
+      });
     });
   })();
 
