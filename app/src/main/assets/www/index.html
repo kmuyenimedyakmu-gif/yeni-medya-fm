@@ -47,7 +47,12 @@
   .body{position:relative;border-radius:34px;padding:11px 11px 0;
     background:linear-gradient(180deg,#FF6F5E 0%,var(--coral) 40%,#EE5141 100%);
     box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.08),0 9px 0 var(--coral-dd),0 26px 40px rgba(130,64,40,.28)}
-  .side-tab{position:absolute;left:-6px;top:118px;width:7px;height:46px;border-radius:4px 0 0 4px;background:linear-gradient(90deg,#C9443A,#E5584A)}
+  .side-tab{position:absolute;left:-6px;top:118px;width:7px;height:46px;border:none;padding:0;border-radius:4px 0 0 4px;cursor:pointer;z-index:2;
+    background:linear-gradient(90deg,#C9443A,#E5584A);transition:left .12s,width .12s,filter .12s}
+  .side-tab::before{content:"";position:absolute;left:-16px;right:-14px;top:-12px;bottom:-12px}
+  .side-tab::after{content:"";position:absolute;left:2px;top:50%;width:3px;height:14px;margin-top:-7px;border-radius:2px;background:rgba(255,255,255,.28);transition:background .3s,box-shadow .3s}
+  .has-track .side-tab::after{background:var(--lime);box-shadow:0 0 6px rgba(195,240,106,.8)}
+  .side-tab:active{left:-4px;width:5px;filter:brightness(.92)}
 
   .face{background:var(--face);border-radius:24px;padding:16px 17px 13px;
     box-shadow:inset 0 -3px 0 rgba(0,0,0,.04),0 2px 0 rgba(120,40,30,.18)}
@@ -287,6 +292,53 @@
   .sleep-off{width:100%;margin-top:10px;border:none;border-radius:16px;padding:13px;font:inherit;font-size:14px;font-weight:700;background:#F0E4D2;color:var(--ink);cursor:pointer}
   .sleep-open #sleepSheet{transform:translateY(0)}
   .sleep-open .sheet-bg{opacity:1;pointer-events:auto}
+  /* ---------- çalan parça paneli ---------- */
+  .now-open #nowSheet{transform:translateY(0)}
+  .now-open .sheet-bg{opacity:1;pointer-events:auto}
+  #nowSheet{max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
+  .now-card{display:flex;gap:15px;align-items:center;margin-top:14px}
+  .now-cover{width:112px;height:112px;flex:none;border-radius:16px;overflow:hidden;display:grid;place-items:center;
+    background:radial-gradient(120% 140% at 30% 20%,#27341F 0%,var(--lcd) 70%);box-shadow:0 8px 20px rgba(80,45,25,.28)}
+  .now-cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .now-cover svg{width:38px;height:38px;fill:none;stroke:var(--lime);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+  .now-meta{min-width:0;flex:1}
+  .now-kick{display:inline-flex;align-items:center;gap:6px;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.1em;color:#8E8275}
+  .now-kick i{width:6px;height:6px;border-radius:50%;background:#BDB1A3}
+  .now-kick.live i{background:#F0453A;animation:blink 1.6s infinite}
+  .now-title{margin-top:5px;font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .now-artist{margin-top:3px;font-size:14px;font-weight:600;color:#6F655A;overflow-wrap:anywhere}
+  .now-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+  .now-facts div{background:#FFF9F0;border:1.5px solid #EDE1CF;border-radius:14px;padding:9px 10px;min-width:0}
+  .now-facts small{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;color:#A39684}
+  .now-facts b{display:block;margin-top:3px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .now-facts .wide{grid-column:span 3}
+  .now-since{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:14px;
+    background:#1F2A1C;color:var(--lime);font-family:'Space Mono',monospace;font-size:12px}
+  .now-since b{font-size:14px}
+  .now-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .now-act{border:1.5px solid #E5D7C3;background:#FFF9F0;border-radius:16px;padding:11px 4px 9px;font:inherit;font-size:11.5px;font-weight:700;color:#5E544B;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:5px}
+  .now-act svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .now-act:active{transform:scale(.96)}
+  .now-act.on{background:var(--coral);border-color:var(--coral);color:#fff}
+  .now-act.on svg{fill:#fff}
+  .now-empty{text-align:center;padding:18px 8px 6px}
+  .now-empty .big{width:82px;height:82px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:#1F2A1C;box-shadow:0 0 0 8px #E9DDC8}
+  .now-empty .big svg{width:36px;height:36px;fill:none;stroke:var(--lime);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .now-empty h3{margin-top:18px;font-size:18px;font-weight:800}
+  .now-empty p{margin-top:6px;font-size:13.5px;color:#7E7366;line-height:1.45}
+  .now-empty button{margin-top:16px;border:none;border-radius:999px;padding:11px 18px;font:inherit;font-size:13.5px;font-weight:700;color:#fff;cursor:pointer;
+    background:radial-gradient(circle at 40% 30%,#FF7A69,var(--coral) 60%,#E24A3B);box-shadow:0 3px 0 var(--coral-dd)}
+  .now-wiki{margin-top:16px;padding:14px 15px 13px;border-radius:18px;background:#FFF9F0;border:1.5px solid #EDE1CF}
+  .now-wiki+.now-wiki{margin-top:10px}
+  .now-wiki h4{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+  .now-wiki h4 img{width:38px;height:38px;flex:none;border-radius:50%;object-fit:cover;box-shadow:0 2px 6px rgba(80,45,25,.25)}
+  .now-wiki h4 small{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;color:#A39684}
+  .now-wiki p{margin-top:9px;font-size:13.5px;line-height:1.55;color:#4A413A;user-select:text;-webkit-user-select:text}
+  .now-wiki button{margin-top:9px;border:none;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--coral-d);cursor:pointer}
+  .now-wiki.wait p,.now-wiki.none p{color:#8C8073}
+  .now-wiki.wait p{animation:blink 1.4s infinite}
+  .now-src{margin-top:14px;text-align:center;font-size:11px;color:#A39684;line-height:1.4}
   .toast{position:fixed;z-index:30;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:#2B2521;color:#FCF3E4;
     padding:10px 16px;border-radius:999px;font-size:12.5px;transition:all .25s;pointer-events:none}
   .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -300,7 +352,7 @@
   <section class="radio">
     <div class="antenna" aria-hidden="true"><div class="rod"></div><div class="base"></div></div>
     <div class="body">
-      <div class="side-tab"></div>
+      <button class="side-tab" id="nowBtn" aria-label="Çalan parça hakkında bilgi" aria-haspopup="dialog"></button>
       <div class="face">
         <div class="face-top"><span>YM — 01</span><span class="face-right"><span class="dashes"><i></i><i></i><i></i></span><button class="sleep-btn" id="sleepBtn" aria-label="Uyku zamanlayıcısı"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="sleepLeft"></span></button></span></div>
         <div class="grille" id="grille" aria-hidden="true"><img class="g-art" id="gArt" alt=""></div>
@@ -439,6 +491,11 @@
     <button class="sleep-off" id="sleepOff">Zamanlayıcıyı kapat</button>
   </div>
 </div>
+<div class="sheet" id="nowSheet" role="dialog" aria-modal="true" aria-label="Şu an çalıyor" aria-hidden="true">
+  <div class="grab"></div>
+  <div class="sheet-head"><b>Şu an çalıyor</b><button id="nowClose" aria-label="Kapat">×</button></div>
+  <div id="nowBody"></div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -471,6 +528,7 @@
     $('playLabel').textContent = on ? 'DURAKLAT' : 'DİNLE';
     $('play').setAttribute('aria-label', on ? 'Duraklat' : 'Dinle');
     updateMediaSession();
+    renderNow();
   }
 
   /* Tarayıcıda (iPhone dahil) kilit ekranı ve bildirim alanındaki denetimler */
@@ -520,16 +578,21 @@
     }
     lastRaw = raw;
     var p = parse(raw);
-    current = { title: p.title, artist: p.artist, time: hhmm(), art: '' };
+    current = { title: p.title, artist: p.artist, time: hhmm(), art: '', info: null };
+    app.classList.add('has-track');
     $('artist').textContent = p.artist;
     fitTitle();
     renderRecent();
     showArt('');
     updateMediaSession();
     var token = raw;
-    findArt(p.artist, p.title).then(function (u) {
+    renderNow();
+    findInfo(p.artist, p.title).then(function (info) {
       if (lastRaw !== token) return;
+      current.info = info;
+      var u = info ? info.art : '';
       current.art = u || '';
+      renderNow();
       showArt(current.art);
       updateMediaSession();
       if (native && native.setArtwork) { try { native.setArtwork(current.art); } catch (e) {} }
@@ -544,7 +607,7 @@
       .replace(/[^a-z0-9]+/g, ' ').trim();
   }
   function cleanTitle(t) { return String(t || '').replace(/\s*[\(\[][^\)\]]*[\)\]]/g, ' ').replace(/\s+-\s+.*$/, '').trim(); }
-  function pickArt(results, artist, title) {
+  function pickBest(results, artist, title) {
     var na = norm(artist), nt = norm(cleanTitle(title)).split(' ').slice(0, 3).join(' '), best = null, bs = 0;
     var wantAlt = /remix|live|canli/.test(norm(title));
     for (var i = 0; i < results.length; i++) {
@@ -555,7 +618,39 @@
       if (!wantAlt && /remix|live|karaoke|instrumental|cover/.test(rt)) sc -= 1;
       if (sc > bs) { bs = sc; best = r; }
     }
-    return best && bs >= 3 ? best.artworkUrl100.replace('100x100bb', '600x600bb') : '';
+    return best && bs >= 3 ? best : null;
+  }
+  function pickArt(results, artist, title) {
+    var b = pickBest(results, artist, title);
+    return b ? b.artworkUrl100.replace('100x100bb', '600x600bb') : '';
+  }
+  /* parça bilgisi: kapak, albüm, yıl, tür (aynı Apple Music aramasından) */
+  var infoCache = load('ymfm.info', {});
+  function findInfo(artist, title) {
+    if (!artist || !title || /yeni medya/i.test(artist + ' ' + title)) return Promise.resolve(null);
+    var key = norm(artist) + '|' + norm(cleanTitle(title));
+    if (Object.prototype.hasOwnProperty.call(infoCache, key)) return Promise.resolve(infoCache[key]);
+    var term = encodeURIComponent(artist + ' ' + cleanTitle(title));
+    function ask(country) {
+      return fetch('https://itunes.apple.com/search?media=music&entity=song&limit=8&country=' + country + '&term=' + term)
+        .then(function (r) { return r.json(); })
+        .then(function (j) { return pickBest(j.results || [], artist, title); });
+    }
+    return ask('US').then(function (b) { return b || ask('TR'); }).then(function (b) {
+      var info = b ? {
+        art: b.artworkUrl100.replace('100x100bb', '600x600bb'),
+        album: /- single$/i.test(b.collectionName || '') ? '' : (b.collectionName || ''),
+        year: String(b.releaseDate || '').slice(0, 4),
+        genre: b.primaryGenreName || ''
+      } : { art: '' };
+      infoCache[key] = info;
+      artCache[key] = info.art;
+      var keys = Object.keys(infoCache);
+      if (keys.length > 300) delete infoCache[keys[0]];
+      store('ymfm.info', infoCache);
+      store('ymfm.art', artCache);
+      return info;
+    }, function () { return null; });
   }
   function findArt(artist, title) {
     if (!artist || !title || /yeni medya/i.test(artist + ' ' + title)) return Promise.resolve('');
@@ -1127,6 +1222,185 @@
     r.classList.toggle('open', open);
     this.setAttribute('aria-expanded', open);
   });
+
+  /* ---------- Vikipedi: şarkının hikâyesi ve sanatçı (önce Türkçe, yoksa İngilizce) ---------- */
+  var wikiCache = load('ymfm.wiki', {});
+  var MUSIC = /(singer|band|musician|rapper|composer|songwriter|group|duo|trio|producer|dj|vocalist|guitarist|pianist|orchestra|ensemble|şarkıcı|grup|müzisyen|besteci|söz yazarı|rapçi|vokalist|gitarist|piyanist|orkestra|topluluğu|yorumcu|müzik)/i;
+  var SONG = /(song|single|track|recorded|album|şarkı|single|teklisi|parça|albüm|beste)/i;
+  var DISAMB = /(may refer to|anlamlarına gelebilir|anlamına gelebilir|şunlardan birini)/i;
+  function bare(t) { return norm(String(t || '').replace(/\s*\([^)]*\)\s*$/, '')); }
+  function firstArtist(a) { return String(a || '').split(/\s*(?:,|&|\/|;| feat\.? | ft\.? | featuring | x | ve | and )\s*/i)[0].trim(); }
+  function short(t) {
+    t = String(t || '').replace(/\s+/g, ' ').trim();
+    if (t.length <= 520) return t;
+    var cut = t.slice(0, 520), i = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+    return (i > 200 ? cut.slice(0, i + 1) : cut.replace(/\s+\S*$/, '') + '…');
+  }
+  function wikiAsk(lang, q) {
+    return fetch('https://' + lang + '.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*' +
+      '&generator=search&gsrlimit=6&gsrsearch=' + encodeURIComponent(q) +
+      '&prop=extracts|pageimages|info&exintro=1&explaintext=1&exlimit=max&piprop=thumbnail&pithumbsize=240&inprop=url')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var ps = (j.query && j.query.pages) || [];
+        ps.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
+        return ps;
+      });
+  }
+  function wikiPick(pages, want, test) {
+    for (var i = 0; i < pages.length; i++) {
+      var p = pages[i], ex = p.extract || '';
+      if (ex.length < 40 || DISAMB.test(ex) || bare(p.title) !== want || !test(ex)) continue;
+      return { title: p.title, text: short(ex), url: p.fullurl || '', img: p.thumbnail ? p.thumbnail.source : '' };
+    }
+    return null;
+  }
+  function wikiFind(queries, want, test) {
+    var langs = ['tr', 'en'], i = 0;
+    function next() {
+      if (i >= langs.length) return Promise.resolve(null);
+      var lang = langs[i++];
+      return wikiAsk(lang, queries[0]).then(function (ps) {
+        var hit = wikiPick(ps, want, test);
+        if (hit || !queries[1]) return hit;
+        return wikiAsk(lang, queries[1]).then(function (ps2) { return wikiPick(ps2, want, test); });
+      }).then(function (hit) {
+        if (hit) { hit.lang = lang; return hit; }
+        return next();
+      });
+    }
+    return next();
+  }
+  function findWiki(artist, title) {
+    var a = firstArtist(artist), t = cleanTitle(title);
+    var key = norm(a) + '|' + norm(t);
+    if (Object.prototype.hasOwnProperty.call(wikiCache, key)) return Promise.resolve(wikiCache[key]);
+    var na = norm(a);
+    var song = wikiFind(['"' + t + '" ' + a, t + ' ' + a + ' song'], norm(t), function (ex) {
+      var n = norm(ex); return SONG.test(ex) && (n.indexOf(na) >= 0 || n.indexOf(norm(artist)) >= 0);
+    });
+    var who = wikiFind([a, a + ' müzisyen'], na, function (ex) { return MUSIC.test(ex); });
+    return Promise.all([song, who]).then(function (r) {
+      var w = { song: r[0], artist: r[1] };
+      wikiCache[key] = w;
+      var keys = Object.keys(wikiCache);
+      if (keys.length > 150) delete wikiCache[keys[0]];
+      store('ymfm.wiki', wikiCache);
+      return w;
+    }, function () { return { failed: true }; });
+  }
+  function wikiBlock(cls, head, sub, img, body, url) {
+    return '<div class="now-wiki ' + cls + '"><h4>' + (img ? '<img src="' + esc(img) + '" alt="">' : '') +
+      '<span>' + esc(head) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></h4>' +
+      '<p>' + esc(body) + '</p>' + (url ? '<button data-w="' + esc(url) + '">Vikipedi’de devamını oku</button>' : '') + '</div>';
+  }
+  function wikiHtml() {
+    var w = current.wiki;
+    if (!w || w === 'loading') return wikiBlock('wait', 'Şarkının hikâyesi', '', '', 'Vikipedi’de aranıyor…', '');
+    if (w.failed) return wikiBlock('none', 'Vikipedi', '', '', 'Vikipedi’ye şu an ulaşılamadı. İnternet bağlantını kontrol edip paneli yeniden açabilirsin.', '');
+    var out = '';
+    var src = function (h) { return h.lang === 'en' ? 'İNGİLİZCE VİKİPEDİ' : 'VİKİPEDİ'; };
+    if (w.song) out += wikiBlock('', 'Şarkının hikâyesi', src(w.song), '', w.song.text, w.song.url);
+    if (w.artist) out += wikiBlock('', w.artist.title.replace(/\s*\([^)]*\)\s*$/, ''), 'SANATÇI · ' + src(w.artist), w.artist.img, w.artist.text, w.artist.url);
+    if (!w.song && !w.artist) out = wikiBlock('none', 'Vikipedi', '', '', 'Bu şarkı ve sanatçı için Vikipedi’de bir madde bulunamadı. Az bilinen parçalarda bu sık olur.', '');
+    else if (!w.song) out = wikiBlock('none', 'Şarkının hikâyesi', '', '', 'Bu şarkının kendine ait bir Vikipedi maddesi yok. Aşağıda sanatçıyı tanıyabilirsin.', '') + out;
+    return out;
+  }
+  function loadWiki() {
+    if (!lastRaw || current.artist === 'Yeni Medya FM' || current.wiki) return;
+    var token = lastRaw;
+    current.wiki = 'loading';
+    findWiki(current.artist, current.title).then(function (w) {
+      if (lastRaw !== token) return;
+      current.wiki = w;
+      renderNow();
+    });
+  }
+
+  /* ---------- çalan parça paneli ---------- */
+  var nowOpen = false;
+  var SEARCH = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>';
+  var PLAYI = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></svg>';
+  var WAVE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.5 10c3-1 6-1 9 .5M8 13.2c2.5-.8 5-.7 7.5.5M8.8 16.2c2-.5 3.9-.4 5.7.4"/></svg>';
+  function fact(label, val, wide) { return val ? '<div' + (wide ? ' class="wide"' : '') + '><small>' + label + '</small><b>' + esc(val) + '</b></div>' : ''; }
+  function renderNow() {
+    if (!nowOpen) return;
+    loadWiki();
+    var b = $('nowBody');
+    if (!lastRaw) {
+      var on = state === 'playing' || state === 'loading';
+      b.innerHTML = '<div class="now-empty"><div class="big">' + NOTE + '</div>' +
+        '<h3>' + (on ? 'Parça bilgisi bekleniyor' : 'Şu an parça bilgisi yok') + '</h3>' +
+        '<p>' + (on ? 'Yayın açık ama stüdyodan henüz parça adı gelmedi. Bilgi geldiği anda burada görünecek.'
+                    : 'Radyoyu açtığında, çalan şarkının adı, sanatçısı ve kapağı burada görünecek.') + '</p>' +
+        (on ? '' : '<button id="nowPlay">Radyoyu aç</button>') + '</div>';
+      var np = $('nowPlay');
+      if (np) np.addEventListener('click', function () { play(); renderNow(); });
+      return;
+    }
+    var song = current.artist !== 'Yeni Medya FM';
+    var info = current.info || {};
+    var fav = favIndex(current) >= 0;
+    var facts = song ? fact('ALBÜM', info.album, true) + fact('YIL', info.year) + fact('TÜR', info.genre, !info.year) : '';
+    b.innerHTML =
+      '<div class="now-card"><div class="now-cover">' + (current.art ? '<img src="' + esc(current.art) + '" alt="Albüm kapağı">' : NOTE) + '</div>' +
+      '<div class="now-meta"><span class="now-kick' + (state === 'playing' ? ' live' : '') + '"><i></i>' + (state === 'playing' ? 'CANLI YAYINDA' : 'SON ÇALAN') + '</span>' +
+      '<div class="now-title">' + esc(current.title) + '</div>' +
+      '<div class="now-artist">' + esc(current.artist) + '</div></div></div>' +
+      (facts ? '<div class="now-facts">' + facts + '</div>' : '') +
+      (song ? wikiHtml() : '') +
+      (current.time ? '<div class="now-since"><span>BAŞLADIĞI SAAT</span><b>' + esc(current.time) + '</b></div>' : '') +
+      (song ? '<div class="now-acts">' +
+        '<button class="now-act' + (fav ? ' on' : '') + '" id="nowFav" aria-pressed="' + fav + '">' + HEART + (fav ? 'Sevdiklerimde' : 'Sevdiklerime ekle') + '</button>' +
+        '<button class="now-act" data-q="yt">' + PLAYI + 'YouTube</button>' +
+        '<button class="now-act" data-q="sp">' + WAVE + 'Spotify</button></div>' : '') +
+      '<p class="now-src">' + (song
+        ? (current.info === null ? 'Kapak ve albüm bilgisi aranıyor…' : (current.info && current.info.art ? 'Şarkı adı yayından, kapak ve albüm bilgisi Apple Music kataloğundan, tanıtım yazıları Vikipedi’den geliyor.' : 'Şarkı adı yayından, tanıtım yazıları Vikipedi’den geliyor. Bu parçanın kapağı ve albüm bilgisi bulunamadı.'))
+        : 'Bu bir şarkı değil, yayının kendi bilgisi.') + '</p>';
+    var ws = b.querySelectorAll('[data-w]');
+    for (var k = 0; k < ws.length; k++) ws[k].addEventListener('click', function () { openExternal(this.getAttribute('data-w')); });
+    var fb = $('nowFav');
+    if (fb) fb.addEventListener('click', function () {
+      var added = toggleFav(current);
+      if (navigator.vibrate) { try { navigator.vibrate(added ? 15 : 8); } catch (e) {} }
+      renderNow();
+    });
+    var qs = b.querySelectorAll('[data-q]');
+    for (var i = 0; i < qs.length; i++) qs[i].addEventListener('click', function () {
+      var q = encodeURIComponent(current.artist + ' ' + current.title);
+      openExternal(this.getAttribute('data-q') === 'yt' ? 'https://www.youtube.com/results?search_query=' + q : 'https://open.spotify.com/search/' + q);
+    });
+  }
+  function openNow() {
+    if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
+    nowOpen = true;
+    renderNow();
+    document.body.classList.add('now-open');
+    $('nowSheet').setAttribute('aria-hidden', 'false');
+  }
+  function closeNow() {
+    nowOpen = false;
+    document.body.classList.remove('now-open');
+    $('nowSheet').setAttribute('aria-hidden', 'true');
+  }
+  $('nowBtn').addEventListener('click', openNow);
+  $('nowClose').addEventListener('click', closeNow);
+  $('sheetBg').addEventListener('click', closeNow);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNow(); });
+  (function swipeNow() {
+    var y0 = null, sh = $('nowSheet');
+    sh.addEventListener('touchstart', function (e) { y0 = sh.scrollTop > 0 ? null : e.touches[0].clientY; }, { passive: true });
+    sh.addEventListener('touchmove', function (e) {
+      if (y0 === null) return; var dy = e.touches[0].clientY - y0;
+      if (dy > 0) { sh.style.transition = 'none'; sh.style.transform = 'translateY(' + dy + 'px)'; }
+    }, { passive: true });
+    sh.addEventListener('touchend', function (e) {
+      if (y0 === null) return;
+      var dy = e.changedTouches[0].clientY - y0; y0 = null;
+      sh.style.transition = ''; sh.style.transform = '';
+      if (dy > 90) closeNow();
+    });
+  })();
 
   /* native → web */
   window.YMFM = {
