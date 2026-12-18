@@ -109,6 +109,65 @@
   .deck-lamp{width:7px;height:7px;border-radius:50%;background:#5A2A20;flex:none;transition:background .3s,box-shadow .3s}
   .deck-lamp.on{background:#FF5A45;box-shadow:0 0 7px rgba(255,90,69,.9)}
   @media (prefers-reduced-motion:reduce){.arm{transition:none}.radio.decked .deck{animation:none}}
+  .walk-tab{top:222px;height:34px;background:linear-gradient(90deg,#2E3A3F,#4C5D63)}
+  .side-tab.walk-tab::after,.has-track .side-tab.walk-tab::after{width:5px;height:7px;margin-top:-3.5px;left:1px;border-radius:1.5px;background:rgba(255,255,255,.3);box-shadow:none}
+  .walking .side-tab.walk-tab::after{background:var(--lime);box-shadow:0 0 6px rgba(195,240,106,.8)}
+  .radio.walking .face{visibility:hidden}
+  .walk{display:none;position:absolute;left:11px;right:11px;top:11px;bottom:11px;z-index:3;flex-direction:column;overflow:hidden;
+    border-radius:24px;padding:13px 13px 12px;color:#F3E6D3;background:linear-gradient(180deg,#33424A,#1F292E);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.08),inset 0 -3px 0 rgba(0,0,0,.3)}
+  .radio.walking .walk{display:flex;animation:deckIn .32s cubic-bezier(.2,1.2,.4,1)}
+  .walk .deck-top{color:#BFD3D9}
+  .walk .deck-top button{background:#BFD3D9}
+  .walk .deck-now span{color:#BFD3D9}
+  .walk-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:26px 0 8px}
+  .wp{position:relative;height:100%;max-height:390px;aspect-ratio:.66}
+  .wp-body{position:absolute;inset:0;z-index:1;border-radius:20px;
+    background:linear-gradient(160deg,#ECE7DD 0%,#CFC8BA 55%,#B7AF9F 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 0 rgba(0,0,0,.12),0 8px 18px rgba(0,0,0,.45)}
+  .wp-keys{position:absolute;left:9%;right:30%;top:-17px;height:24px;display:flex;gap:4px;z-index:0}
+  .wp-keys button{flex:1;border:0;padding:0 0 5px;border-radius:5px 5px 0 0;cursor:pointer;display:grid;place-items:center;
+    background:linear-gradient(#4A423D,#2B2521);color:#E9DCC8;transition:transform .07s;-webkit-tap-highlight-color:transparent}
+  .wp-keys button[data-k="play"]{background:linear-gradient(#F6735F,#C9443A);color:#FFF3E6}
+  .wp-keys svg{width:11px;height:9px;fill:currentColor}
+  .wp-keys button.down,.wp-keys button.held{transform:translateY(7px)}
+  .wp-keys::before{content:"";position:absolute;left:-12px;right:-12px;top:-14px;bottom:0}
+  .wp-keys button{position:relative}
+  .wp-jack{position:absolute;right:11%;top:-6px;width:15px;height:9px;border-radius:3px 3px 0 0;background:#3A3330;z-index:0}
+  .wp-jack::after{content:"";position:absolute;left:6px;bottom:7px;width:3px;height:30px;border-radius:2px;background:#1B1715;transform:rotate(16deg);transform-origin:50% 100%}
+  .wp-wheel{position:absolute;right:-6px;top:56%;width:8px;height:38px;border-radius:3px;z-index:0;
+    background:repeating-linear-gradient(180deg,#5C534C 0 2px,#8C8177 2px 4px)}
+  .wp-bay{position:absolute;left:8%;right:8%;top:7%;aspect-ratio:1.58;border-radius:11px;cursor:pointer;
+    background:#171311;box-shadow:inset 0 2px 6px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.6);perspective:520px}
+  .cas{position:absolute;left:6%;right:6%;top:8%;bottom:8%;border-radius:6px;
+    background:linear-gradient(#423C37,#2B2622);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+  .cas::after{content:"";position:absolute;left:28%;right:28%;bottom:0;height:13%;border-radius:4px 4px 0 0;background:rgba(0,0,0,.35)}
+  .cas-label{position:absolute;left:6%;right:6%;top:7%;height:38%;border-radius:3px;padding:4px 7px 0;overflow:hidden;
+    background:linear-gradient(180deg,#F65A4A 0 18%,#F5ECDF 18%);color:#2C4C8C;
+    font-family:"Comic Sans MS","Segoe Print","Bradley Hand","Chalkboard SE",cursive}
+  .cas-label b{display:block;margin-top:9%;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:rotate(-1.5deg)}
+  .cas-label small{display:block;font-size:9px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cas-win{position:absolute;left:17%;right:17%;top:52%;height:30%;border-radius:999px;overflow:hidden;isolation:isolate;
+    background:rgba(210,200,185,.16);box-shadow:inset 0 0 0 2px rgba(0,0,0,.45)}
+  .reel{position:absolute;top:12%;height:76%;aspect-ratio:1;border-radius:50%;will-change:transform;
+    background:radial-gradient(circle,#2B2622 0 20%,transparent 21%),repeating-conic-gradient(#F2EFEA 0 30deg,#A9A39B 30deg 60deg)}
+  .reel::before{content:"";position:absolute;border-radius:50%;background:#4B2F22;z-index:-1}
+  #reelL{left:10%}#reelL::before{inset:-62%}
+  #reelR{right:10%}#reelR::before{inset:-22%}
+  .wp-door{position:absolute;inset:0;border-radius:11px;transform-origin:0 50%;transition:transform .45s cubic-bezier(.3,1.3,.5,1);
+    background:linear-gradient(130deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 38%,rgba(255,255,255,.03) 62%,rgba(255,255,255,.18));
+    box-shadow:inset 0 0 0 2.5px rgba(232,227,218,.95),0 0 0 1px rgba(0,0,0,.15)}
+  .wp-door::after{content:"";position:absolute;right:-4px;top:40%;width:7px;height:20%;border-radius:0 3px 3px 0;background:#D8D1C4}
+  .wp-bay.open .wp-door{transform:rotateY(-72deg)}
+  .wp-lower{position:absolute;left:8%;right:8%;top:49%;bottom:6%;display:flex;flex-direction:column;justify-content:space-between}
+  .wp-name{font-family:'Space Mono',monospace;font-weight:700;color:#2B2521;font-size:22px;letter-spacing:.02em;line-height:1}
+  .wp-name small{display:block;margin-top:4px;font-size:8.5px;letter-spacing:.2em;color:#6F655A}
+  .wp-row{display:flex;justify-content:space-between;align-items:center}
+  .wp-lamp{width:7px;height:7px;border-radius:50%;background:#7A3A2E;transition:background .3s,box-shadow .3s}
+  .wp-lamp.on{background:#FF5A45;box-shadow:0 0 7px rgba(255,90,69,.9)}
+  .wp-tag{font-family:'Space Mono',monospace;font-size:8px;font-weight:700;letter-spacing:.16em;color:#8E8275}
+  .wp-stripe{height:22%;border-radius:8px;background:repeating-linear-gradient(180deg,#F65A4A 0 3px,transparent 3px 7px);opacity:.85}
+  @media (prefers-reduced-motion:reduce){.wp-door{transition:none}.radio.walking .walk{animation:none}}
 
   .face{background:var(--face);border-radius:24px;padding:16px 17px 13px;
     box-shadow:inset 0 -3px 0 rgba(0,0,0,.04),0 2px 0 rgba(120,40,30,.18)}
@@ -484,6 +543,37 @@
     <div class="body">
       <button class="side-tab" id="nowBtn" aria-label="Çalan parça hakkında bilgi" aria-haspopup="dialog"></button>
       <button class="side-tab deck-tab" id="deckBtn" aria-label="Pikap görünümü"></button>
+      <button class="side-tab walk-tab" id="walkBtn" aria-label="Kasetçalar görünümü"></button>
+      <div class="walk" id="walk" aria-hidden="true" aria-label="Kasetçalar">
+        <div class="deck-top"><span>YM — CEP · STEREO</span><button id="walkBack">RADYOYA DÖN</button></div>
+        <div class="walk-stage">
+          <div class="wp">
+            <div class="wp-keys" id="wpKeys">
+              <button data-k="rew" aria-label="Geri sar"><svg viewBox="0 0 22 18"><path d="M11 2 2 9l9 7zM20 2l-9 7 9 7z"/></svg></button>
+              <button data-k="play" aria-label="Çal"><svg viewBox="0 0 22 18"><path d="M6 2v14l12-7z"/></svg></button>
+              <button data-k="ff" aria-label="İleri sar"><svg viewBox="0 0 22 18"><path d="M2 2l9 7-9 7zM11 2l9 7-9 7z"/></svg></button>
+              <button data-k="stop" aria-label="Durdur"><svg viewBox="0 0 22 18"><rect x="5" y="3" width="12" height="12" rx="1.5"/></svg></button>
+            </div>
+            <div class="wp-jack"></div>
+            <div class="wp-wheel"></div>
+            <div class="wp-body">
+              <div class="wp-bay open" id="wpBay" role="button" tabindex="0" aria-label="Kasetin kapağını aç ya da kapat">
+                <div class="cas">
+                  <div class="cas-label"><b id="casTitle">Yeni Medya FM</b><small id="casSide">A yüzü · Online Radyo</small></div>
+                  <div class="cas-win"><i class="reel" id="reelL"></i><i class="reel" id="reelR"></i></div>
+                </div>
+                <div class="wp-door"></div>
+              </div>
+              <div class="wp-lower">
+                <div class="wp-row"><span class="wp-name">YM<small>CEP STEREO</small></span><span class="wp-lamp" id="wpLamp"></span></div>
+                <div class="wp-row"><span class="wp-tag">A · B</span><span class="wp-tag">◀ SES ▶</span></div>
+                <div class="wp-stripe"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="deck-foot"><span class="deck-lamp" id="walkLamp"></span><div class="deck-now" id="walkNow"><span>KASET HAZIR</span>Yeni Medya FM</div></div>
+      </div>
       <div class="deck" id="deck" aria-hidden="true" aria-label="Pikap">
         <div class="deck-top"><span>YM — LP · STEREO</span><button id="deckBack">RADYOYA DÖN</button></div>
         <div class="deck-stage">
@@ -672,7 +762,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var app = $('app');
   var state = 'idle';
-  var deckHook = null;
+  var deckHook = null, walkHook = null;
   var volume = 78;
   var current = { title: 'Yeni Medya FM', artist: 'Online Radyo' };
   var lastRaw = '';
@@ -1490,6 +1580,7 @@
   function fact(label, val, wide) { return val ? '<div' + (wide ? ' class="wide"' : '') + '><small>' + label + '</small><b>' + esc(val) + '</b></div>' : ''; }
   function renderNow() {
     if (deckHook) deckHook();
+    if (walkHook) walkHook();
     if (!nowOpen) return;
     loadWiki();
     var b = $('nowBody');
@@ -2244,6 +2335,130 @@
       setOpen(!open);
     });
     $('deckBack').addEventListener('click', function () { setOpen(false); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) spin(); });
+  })();
+
+  /* ---------- kasetçalar görünümü ---------- */
+  (function () {
+    var radio = document.querySelector('.radio'), walk = $('walk'), keys = $('wpKeys'), bay = $('wpBay');
+    if (!walk || !keys) return;
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var reelL = $('reelL'), reelR = $('reelR');
+    var open = false, ang = 0, spd = 0, last = 0, raf = 0, wind = 0, windT = 0, buf = null;
+    function live() { return state === 'playing' || state === 'loading'; }
+    function key(k) { return keys.querySelector('[data-k="' + k + '"]'); }
+
+    /* sesler: tuşun tok sesi, kapağın klik sesi, sararken vızıltı */
+    function sound(kind, dir) {
+      var ctx = sfx.get();
+      if (!ctx) return;
+      try {
+        var now = ctx.currentTime;
+        if (!buf) {
+          var len = Math.floor(ctx.sampleRate * 0.12);
+          buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          var d = buf.getChannelData(0);
+          for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+        }
+        if (kind === 'whir') {
+          var o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(dir > 0 ? 160 : 420, now);
+          o.frequency.linearRampToValueAtTime(dir > 0 ? 440 : 170, now + 0.9);
+          lp.type = 'lowpass'; lp.frequency.value = 1100;
+          g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.035, now + 0.08);
+          g.gain.setValueAtTime(0.035, now + 0.85); g.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+          o.connect(lp); lp.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 1.15);
+        } else {
+          var src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), ng = ctx.createGain();
+          src.buffer = buf;
+          f.type = kind === 'door' ? 'bandpass' : 'lowpass';
+          f.frequency.value = kind === 'door' ? 2600 : 1500;
+          ng.gain.value = kind === 'door' ? 0.12 : 0.22;
+          src.connect(f); f.connect(ng); ng.connect(ctx.destination); src.start(now);
+          if (kind === 'clunk') {
+            var t = ctx.createOscillator(), tg = ctx.createGain();
+            t.frequency.setValueAtTime(150, now); t.frequency.exponentialRampToValueAtTime(55, now + 0.06);
+            tg.gain.setValueAtTime(0.0001, now); tg.gain.exponentialRampToValueAtTime(0.1, now + 0.005); tg.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+            t.connect(tg); tg.connect(ctx.destination); t.start(now); t.stop(now + 0.09);
+          }
+        }
+        sfx.rest();
+      } catch (e) {}
+    }
+
+    /* makaralar: yalnızca kasetçalar açıkken ve dönerken çalışır */
+    function frame(t) {
+      raf = 0;
+      if (!open || document.hidden) return;
+      var dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
+      var target = wind ? wind * 900 : (state === 'playing' ? 110 : (state === 'loading' ? 35 : 0));
+      spd += (target - spd) * Math.min(1, dt * (wind ? 6 : 2.2));
+      if (target === 0 && Math.abs(spd) < 1.5) spd = 0;
+      ang = (ang + spd * dt) % 360;
+      var tr = 'rotate(' + ang.toFixed(1) + 'deg)';
+      reelL.style.transform = tr; reelR.style.transform = tr;
+      if (spd || target) raf = requestAnimationFrame(frame);
+      else last = 0;
+    }
+    function spin() { if (calm) return; if (!raf && open) { last = 0; raf = requestAnimationFrame(frame); } }
+
+    function paintKeys() {
+      key('play').classList.toggle('held', live());
+      $('walkLamp').classList.toggle('on', live());
+      $('wpLamp').classList.toggle('on', live());
+    }
+    function paintInfo() {
+      $('casTitle').textContent = lastRaw ? current.title : 'Yeni Medya FM';
+      $('casSide').textContent = 'A yüzü · ' + (lastRaw ? current.artist : 'Online Radyo');
+      $('walkNow').innerHTML = '<span>' + (live() ? 'ŞİMDİ ÇALIYOR' : 'ÇAL TUŞUNA BAS') + '</span>';
+      $('walkNow').appendChild(document.createTextNode(lastRaw ? current.title + ' · ' + current.artist : 'Yeni Medya FM · Online Radyo'));
+    }
+    function tap(el) { el.classList.add('down'); setTimeout(function () { el.classList.remove('down'); }, 160); }
+
+    keys.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null;
+      if (!b) return;
+      var k = b.getAttribute('data-k');
+      if (navigator.vibrate) { try { navigator.vibrate(10); } catch (er) {} }
+      sound('clunk');
+      if (k === 'play') { b.classList.add('held'); if (!live()) play(); }
+      else if (k === 'stop') { tap(b); key('play').classList.remove('held'); if (live()) pause(); }
+      else {
+        wind = k === 'ff' ? 1 : -1;
+        key('ff').classList.toggle('held', wind > 0); key('rew').classList.toggle('held', wind < 0);
+        sound('whir', wind);
+        clearTimeout(windT);
+        windT = setTimeout(function () { wind = 0; key('ff').classList.remove('held'); key('rew').classList.remove('held'); spin(); }, 1100);
+      }
+      spin();
+    });
+    function door() { bay.classList.toggle('open'); sound('door'); }
+    bay.addEventListener('click', door);
+    bay.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); door(); } });
+
+    /* yayının durumu değişince (bildirimden durdurma dahil) tuşları ona uydur */
+    walkHook = function () { if (!open) return; paintInfo(); paintKeys(); spin(); };
+
+    function setOpen(b) {
+      if (b === open) return;
+      if (b && radio.classList.contains('decked')) $('deckBack').click();
+      open = b;
+      radio.classList.toggle('walking', b);
+      walk.setAttribute('aria-hidden', b ? 'false' : 'true');
+      if (b) { bay.classList.add('open'); paintInfo(); paintKeys(); spin(); }
+      else {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        clearTimeout(windT); wind = 0; spd = 0; last = 0;
+        key('ff').classList.remove('held'); key('rew').classList.remove('held');
+      }
+    }
+    $('walkBtn').addEventListener('click', function () {
+      if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+      setOpen(!open);
+    });
+    $('walkBack').addEventListener('click', function () { setOpen(false); });
+    $('deckBtn').addEventListener('click', function () { if (open) setOpen(false); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) spin(); });
   })();
 
