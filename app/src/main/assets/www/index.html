@@ -36,9 +36,10 @@
 
   /* ---------- radio ---------- */
   .radio{position:relative;width:100%;margin-top:46px}
-  .antenna{position:absolute;right:38px;top:-86px;width:44px;height:100px;pointer-events:none}
+  .antenna{position:absolute;right:38px;top:-86px;width:44px;height:100px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  .antenna::after{content:"";position:absolute;left:-8px;right:-30px;top:-14px;bottom:0}
   .antenna .rod{position:absolute;left:24px;top:4px;width:5px;height:92px;border-radius:3px;
-    background:linear-gradient(90deg,#9C9C9C,#F2F2F2 45%,#A8A8A8);transform-origin:bottom center;transform:rotate(22deg)}
+    background:linear-gradient(90deg,#9C9C9C,#F2F2F2 45%,#A8A8A8);transform-origin:bottom center;transform:rotate(22deg);will-change:transform}
   .antenna .rod::before{content:"";position:absolute;left:50%;top:-5px;width:8px;height:8px;margin-left:-4px;border-radius:50%;
     background:radial-gradient(circle at 35% 35%,#fff,#AFAFAF)}
   .antenna .base{position:absolute;left:12px;bottom:12px;width:26px;height:10px;border-radius:7px 7px 2px 2px;
@@ -1399,6 +1400,82 @@
       var dy = e.changedTouches[0].clientY - y0; y0 = null;
       sh.style.transition = ''; sh.style.transform = '';
       if (dy > 90) closeNow();
+    });
+  })();
+
+  /* ---------- anten: dokununca yay gibi sallanır, kısa bir cızırtı çıkarır ---------- */
+  (function () {
+    var ant = document.querySelector('.antenna');
+    var rod = ant && ant.querySelector('.rod');
+    if (!rod) return;
+    var BASE = 22, MAX = 38;
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var angle = 0, vel = 0, last = 0, raf = 0;
+
+    function step(t) {
+      var dt = Math.min((t - last) / 1000, 0.032); last = t;
+      // sönümlü yay: sertlik 170, sürtünme 4.2 (yaklaşık 2 Hz, 2-3 sn'de durulur)
+      vel += (-170 * angle - 4.2 * vel) * dt;
+      angle += vel * dt;
+      if (angle > MAX) { angle = MAX; vel = -vel * 0.4; }
+      if (angle < -MAX) { angle = -MAX; vel = -vel * 0.4; }
+      if (Math.abs(angle) < 0.08 && Math.abs(vel) < 0.4) {
+        angle = vel = 0; raf = 0;
+        rod.style.transform = '';
+        return;
+      }
+      rod.style.transform = 'rotate(' + (BASE + angle).toFixed(2) + 'deg)';
+      raf = requestAnimationFrame(step);
+    }
+
+    var ctx = null, noise = null, idle = 0;
+    function crackle(power) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        if (!ctx) {
+          ctx = new AC();
+          var len = Math.floor(ctx.sampleRate * 0.5);
+          noise = ctx.createBuffer(1, len, ctx.sampleRate);
+          var d = noise.getChannelData(0), pop = 0;
+          for (var i = 0; i < len; i++) {
+            if (Math.random() < 0.0016) pop = 1;
+            pop *= 0.985;
+            d[i] = (Math.random() * 2 - 1) * (0.45 + 0.55 * Math.random()) + (Math.random() * 2 - 1) * pop;
+          }
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        var now = ctx.currentTime, dur = 0.28 + 0.22 * power;
+        var src = ctx.createBufferSource();
+        src.buffer = noise;
+        src.playbackRate.value = 0.9 + Math.random() * 0.25;
+        var band = ctx.createBiquadFilter();
+        band.type = 'bandpass';
+        band.frequency.setValueAtTime(1400 + Math.random() * 1600, now);
+        band.frequency.exponentialRampToValueAtTime(700 + Math.random() * 500, now + dur);
+        band.Q.value = 0.8;
+        var g = ctx.createGain();
+        var peak = 0.07 + 0.09 * power;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(peak, now + 0.015);
+        g.gain.setValueAtTime(peak * 0.8, now + dur * 0.35);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        src.connect(band); band.connect(g); g.connect(ctx.destination);
+        src.start(now); src.stop(now + dur + 0.02);
+        clearTimeout(idle);
+        idle = setTimeout(function () { try { ctx.suspend(); } catch (e) {} }, 1500);
+      } catch (e) {}
+    }
+
+    ant.addEventListener('click', function (e) {
+      var r = rod.getBoundingClientRect();
+      var dir = e.clientX && e.clientX > r.left + r.width / 2 ? -1 : 1;
+      var kick = (calm ? 70 : 150) + Math.random() * 40;
+      vel += dir * kick;
+      var power = Math.min(1, (Math.abs(vel) + Math.abs(angle) * 8) / 320);
+      crackle(power);
+      if (navigator.vibrate) { try { navigator.vibrate(6); } catch (err) {} }
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
     });
   })();
 
