@@ -58,8 +58,39 @@
   .face{background:var(--face);border-radius:24px;padding:16px 17px 13px;
     box-shadow:inset 0 -3px 0 rgba(0,0,0,.04),0 2px 0 rgba(120,40,30,.18)}
   .face-top{display:flex;justify-content:space-between;align-items:center;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.14em;color:#8E8275}
-  .dashes{display:flex;gap:4px}
-  .dashes i{width:9px;height:3px;border-radius:2px;background:#CDBFAC}
+  .dashes{display:flex;gap:0}
+  .dashes i{position:relative;width:13px;height:24px;display:grid;place-items:center;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .dashes i::before{content:"";width:9px;height:3px;border-radius:2px;background:#CDBFAC;transition:background .15s}
+  .dashes i:active::before{background:var(--coral)}
+  .dashes i.on{width:21px}
+  .dashes i.on::before{display:none}
+  .dashes i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 60%}
+  .dashes i.pick::before{background:var(--coral)}
+  .dashes i.pick svg{color:var(--coral-d)}
+  .dashes i.pop{animation:slotPop .38s ease}
+  @keyframes slotPop{0%{transform:scale(1)}40%{transform:scale(1.45) rotate(-8deg)}70%{transform:scale(.9) rotate(4deg)}100%{transform:scale(1)}}
+  .playing .dashes i.on svg{animation:slotBob 1.7s ease-in-out infinite alternate}
+  .playing .dashes i.on:nth-child(2) svg{animation-duration:1.45s;animation-delay:-.4s}
+  .playing .dashes i.on:nth-child(3) svg{animation-duration:1.95s;animation-delay:-.9s}
+  .playing .dashes i.on.spin svg{transform-origin:50% 50%;animation:slotSpin 2.4s linear infinite}
+  .playing .dashes i.on.beat svg{transform-origin:50% 50%;animation:slotBeat .9s ease-in-out infinite}
+  @keyframes slotBob{0%{transform:translateY(1px) rotate(-7deg)}100%{transform:translateY(-1.5px) rotate(7deg)}}
+  @keyframes slotSpin{to{transform:rotate(360deg)}}
+  @keyframes slotBeat{0%,60%,100%{transform:scale(1)}20%{transform:scale(1.18)}}
+  .face{position:relative}
+  .picker{position:absolute;left:8px;right:8px;top:34px;z-index:6;background:var(--face);border-radius:18px;padding:10px 10px 8px;
+    box-shadow:0 10px 30px rgba(43,37,33,.28),0 0 0 1.5px rgba(43,37,33,.08);opacity:0;transform:translateY(-6px) scale(.98);transform-origin:85% 0;
+    pointer-events:none;transition:opacity .16s,transform .16s}
+  .picker.open{opacity:1;transform:none;pointer-events:auto}
+  .picker-head{display:flex;justify-content:space-between;align-items:center;font-family:'Space Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.14em;color:#8E8275;padding:0 3px 7px}
+  .picker-head button{font:inherit;letter-spacing:.1em;color:var(--coral-dd);background:none;border:0;padding:4px 2px;cursor:pointer}
+  .picker-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-height:190px;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+  .picker-grid button{aspect-ratio:1;display:grid;place-items:center;border:0;border-radius:11px;background:rgba(43,37,33,.05);color:var(--ink);cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+  .picker-grid button:active{transform:scale(.9)}
+  .picker-grid button.cur{background:var(--coral);color:#fff}
+  .picker-grid svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .picker-cap{min-height:15px;margin-top:7px;padding:0 3px;font-size:11px;font-weight:600;color:#6F655A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (prefers-reduced-motion:reduce){.dashes i svg,.dashes i.pop{animation:none!important}}
 
   .grille{margin-top:11px;height:86px;border-radius:16px;
     background:
@@ -398,7 +429,8 @@
     <div class="body">
       <button class="side-tab" id="nowBtn" aria-label="Çalan parça hakkında bilgi" aria-haspopup="dialog"></button>
       <div class="face">
-        <div class="face-top"><span class="ym" id="ymTag">YM — 01</span><span class="face-right"><span class="dashes"><i></i><i></i><i></i></span><button class="sleep-btn" id="sleepBtn" aria-label="Uyku zamanlayıcısı"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="sleepLeft"></span></button></span></div>
+        <div class="face-top"><span class="ym" id="ymTag">YM — 01</span><span class="face-right"><span class="dashes" id="slots"><i role="button" tabindex="0" aria-label="1. simge yuvası"></i><i role="button" tabindex="0" aria-label="2. simge yuvası"></i><i role="button" tabindex="0" aria-label="3. simge yuvası"></i></span><button class="sleep-btn" id="sleepBtn" aria-label="Uyku zamanlayıcısı"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="sleepLeft"></span></button></span></div>
+        <div class="picker" id="picker" role="dialog" aria-label="Simge seç"><div class="picker-head"><span id="pickerTitle">SİMGE SEÇ</span><button id="pickerClear">ÇİZGİYE DÖN</button></div><div class="picker-grid" id="pickerGrid"></div><div class="picker-cap" id="pickerCap">Müzik tarihinden bir simge seç.</div></div>
         <div class="grille" id="grille" aria-hidden="true"><img class="g-art" id="gArt" alt=""></div>
 
         <div class="brand-row">
@@ -1860,6 +1892,145 @@
     window.addEventListener('resize', draw);
     document.addEventListener('visibilitychange', function () { if (document.hidden && flipped) set(false); });
   })();
+
+  /* ---------- simge yuvaları: üç çizgi ---------- */
+  (function () {
+    var D = ' fill="currentColor" stroke="none"';
+    var SYM = [
+      ['gramofon', 'Gramofon', 'Gramofon, 1887. Düz plak sahneye çıktı.', '<path d="M4 20h9v-3H4z"/><ellipse cx="8.5" cy="17" rx="3.5" ry=".8"/><path d="M8.5 16.2V13"/><path d="M8.5 13 14 4c2 1.6 4.3 1.8 6.5 1-1 2.4-.8 5 .6 7.2-2.3-.6-4.8-.1-6.8 1.3z"/>'],
+      ['plak', 'Uzunçalar', 'Uzunçalar, 1948. Bir yüzde yirmi dakika müzik.', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r=".7"' + D + '/><path d="M12 5.5a6.5 6.5 0 0 1 5.6 3.2"/>', 'spin'],
+      ['45lik', '45\'lik', '45\'lik, 1949. Ortadaki o adaptörü unutma.', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 7.5V12l3.9 2.25M12 12l-3.9 2.25"/>', 'spin'],
+      ['pikap', 'Pikap', 'Bronx, 1973. İki pikapla hip hop doğdu.', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="10" cy="12" r="4.5"/><circle cx="10" cy="12" r=".8"' + D + '/><path d="M18 7.5v6l-3 2.5"/>'],
+      ['jukebox', 'Jukebox', 'Jukebox, 1940\'ların kafelerinde bir bozuk paraya bir şarkı.', '<path d="M5 21V10a7 7 0 0 1 14 0v11z"/><path d="M8 21v-4h8v4"/><path d="M8.5 12a3.5 3.5 0 0 1 7 0"/>'],
+      ['seritmik', 'Şerit mikrofon', 'Şerit mikrofon, 1930\'lar. Radyonun altın çağı.', '<rect x="8" y="3" width="8" height="11" rx="4"/><path d="M8 7h8M8 10h8M12 14v5M8 21h8"/>'],
+      ['elmik', 'El mikrofonu', 'El mikrofonu. Sahnenin en önü.', '<circle cx="15" cy="8" r="4.5"/><path d="M11.8 11.2 4.5 18.5a1.5 1.5 0 0 0 2 2l7.3-7.3"/>'],
+      ['radyo', 'Radyo kulesi', 'Düzenli radyo yayınları, 1920. Bu radyonun büyük dedesi.', '<path d="M12 9 7 21M12 9l5 12M8.5 17h7M10 13.5h4"/><circle cx="12" cy="7" r="1.5"/><path d="M8 4a6 6 0 0 0 0 6M16 4a6 6 0 0 1 0 6"/>'],
+      ['nota', 'Sekizlik nota', 'Sekizlik nota. Yarım vuruşluk mutluluk.', '<circle cx="8" cy="17.5" r="3"/><path d="M11 17.5V4c1 2.5 4.5 3.5 5 7"/>'],
+      ['bagli', 'Bağlı notalar', 'Bağlı notalar. İkisi birlikte daha iyi.', '<circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9 17.5V6l10.5-2v11.5M9 9l10.5-2"/>'],
+      ['metronom', 'Metronom', 'Metronom, 1815. Tempo artık tartışılmaz.', '<path d="M8 3h8l4 18H4z"/><path d="M4.8 17h14.4M12 17l4-11"/><circle cx="14.6" cy="9.8" r="1.2"' + D + '/>'],
+      ['diyapazon', 'Diyapazon', 'Diyapazon, 1711. Herkes aynı la sesinde buluştu.', '<path d="M9 3v8a3 3 0 0 0 6 0V3M12 14v7"/>'],
+      ['piyano', 'Piyano', 'Piyano, 1700 civarı Floransa. Hem yumuşak hem güçlü.', '<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M7.5 20v-6M12 20v-6M16.5 20v-6"/><rect x="6" y="4" width="3" height="10"' + D + '/><rect x="10.5" y="4" width="3" height="10"' + D + '/><rect x="15" y="4" width="3" height="10"' + D + '/>'],
+      ['baglama', 'Bağlama', 'Bağlama. Anadolu\'nun sesi.', '<path d="M12 13c-4 0-6 2.5-6 5s2 3 6 3 6-.5 6-3-2-5-6-5z"/><path d="M12 13V2M10.5 3.5h3M10.5 6h3"/><circle cx="12" cy="17" r="1"/>'],
+      ['ney', 'Ney', 'Ney. Kamıştan bir nefes.', '<path d="M3.5 18.5l15-15M5.5 20.5l15-15M3.5 18.5l2 2M18.5 3.5l2 2"/><circle cx="9.5" cy="14.5" r=".8"' + D + '/><circle cx="12" cy="12" r=".8"' + D + '/><circle cx="14.5" cy="9.5" r=".8"' + D + '/>'],
+      ['darbuka', 'Darbuka', 'Darbuka. Düm tek, düm düm tek.', '<ellipse cx="12" cy="5" rx="6" ry="1.8"/><path d="M6 5c0 4 4 6 4 9v4c0 1.5-2 2-2 3h8c0-1-2-1.5-2-3v-4c0-3 4-5 4-9"/>'],
+      ['def', 'Def', 'Def. En eski çerçeve davullarından.', '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5.5" stroke-dasharray="2 2.4"/>'],
+      ['trompet', 'Trompet', 'Trompet. New Orleans cazının sesi.', '<path d="M3 10h10l6-4v12l-6-4H3z"/><path d="M7 10V7M9.5 10V7M12 10V7"/>'],
+      ['saksafon', 'Saksafon', 'Saksafon, 1846. Adolphe Sax\'ın icadı.', '<path d="M9 3h3v11a4 4 0 0 0 8 0v-2M18 12h4M9 3 7 5"/><circle cx="12" cy="7" r=".8"' + D + '/><circle cx="12" cy="10" r=".8"' + D + '/>'],
+      ['gitar', 'Elektro gitar', 'Elektro gitar. 1950\'lerin rock\'n\'roll\'u.', '<path d="M14.5 9.5 20 4M19 3l2 2"/><path d="M13 8.5c-2-1-3.5.5-3.5 2-2 0-5 1-5.5 4.5S6.5 21 9.5 20s3-3.5 4.5-5 2.5-2 2.5-3.5c0-1.2-1.5-2.5-3.5-3z"/><path d="M8.5 15.5l2 2"/>'],
+      ['amfi', 'Amfi', 'Amfi. Gitarın sesini büyüten kutu.', '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M6 13.5h12M6 16.5h12"/><circle cx="6" cy="8" r=".7"' + D + '/><circle cx="8.5" cy="8" r=".7"' + D + '/>'],
+      ['trampet', 'Trampet', 'Trampet. Bandonun da rock\'ın da sırtı.', '<ellipse cx="12" cy="11" rx="8" ry="2.5"/><path d="M4 11v6c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5v-6M7 3l5 6M17 3l-5 6"/>'],
+      ['hihat', 'Hi-hat', 'Hi-hat. 1920\'lerin caz davulcuları için çıktı.', '<path d="M3 9c3-2 15-2 18 0M3 12c3 2 15 2 18 0M12 5v16M9 21h6"/>'],
+      ['hoparlor', 'Hoparlör', 'Hareketli bobinli hoparlör, 1925. Ses odayı doldurdu.', '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="8" r="2"/><circle cx="12" cy="15" r="3.5"/>', 'beat'],
+      ['kaset', 'Kaset', 'Kompakt kaset, 1963. Müzik cebe girdi.', '<rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8.5" cy="11" r="1.8"/><circle cx="15.5" cy="11" r="1.8"/><path d="M10.3 11h3.4M6 19l1.5-3h9l1.5 3"/>'],
+      ['kalem', 'Kaset ve kalem', 'Kalemle kaset sarmak. Seksenlerin sabrı.', '<rect x="2" y="8" width="14" height="10" rx="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="12.5" r="1.5"/><path d="M11.5 12.5 20 4M18.5 3.5l2 2"/>'],
+      ['walk', 'Cep kasetçaları', 'Cep kasetçaları, 1979. Müzik sokağa çıktı.', '<rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="6" rx="1"/><circle cx="10.3" cy="9" r=".8"/><circle cx="13.7" cy="9" r=".8"/><path d="M8 16h2M11 16h2M14 16h2"/>'],
+      ['teyp', 'Omuz teybi', 'Omuz teybi. Seksenlerin sokak partisi.', '<rect x="2" y="8" width="20" height="12" rx="2"/><path d="M7 8V5h10v3"/><circle cx="6.5" cy="14" r="2.5"/><circle cx="17.5" cy="14" r="2.5"/><rect x="10" y="12" width="4" height="3" rx=".5"/>'],
+      ['cd', 'CD', 'CD, 1982. Cızırtısız gümüş disk.', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M7 9a6 6 0 0 1 3-2.6M17 15a6 6 0 0 1-3 2.6"/>', 'spin'],
+      ['disket', 'Disket', 'Disket. Doksanların yatak odası stüdyoları.', '<path d="M4 3h13l3 3v15H4z"/><path d="M8 3v5h7V3"/><rect x="7" y="13" width="10" height="8"/>'],
+      ['midi', 'MIDI fişi', 'MIDI, 1983. Makineler birbiriyle konuşmaya başladı.', '<circle cx="12" cy="12" r="9"/><circle cx="7.5" cy="12" r=".9"' + D + '/><circle cx="8.8" cy="8.8" r=".9"' + D + '/><circle cx="12" cy="7.5" r=".9"' + D + '/><circle cx="15.2" cy="8.8" r=".9"' + D + '/><circle cx="16.5" cy="12" r=".9"' + D + '/><path d="M10.5 21v-2h3v2"/>'],
+      ['synth', 'Synthesizer', 'Modüler synth, 1964. Voltajla çalınan ses.', '<rect x="2" y="4" width="20" height="16" rx="1.5"/><path d="M2 12h20M6 20v-4M10 20v-4M14 20v-4M18 20v-4M15 8h4"/><circle cx="6" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/>'],
+      ['ritim', 'Ritim makinesi', 'Ritim makinesi. Elektronik müziğin kalp atışı.', '<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6" y="6" width="5" height="5" rx="1"/><rect x="13" y="6" width="5" height="5" rx="1"' + D + '/><rect x="6" y="13" width="5" height="5" rx="1"' + D + '/><rect x="13" y="13" width="5" height="5" rx="1"/>', 'beat'],
+      ['mikser', 'Mikser', 'Mikser masası. Stüdyonun beyni.', '<path d="M6 3v18M12 3v18M18 3v18"/><rect x="4" y="13" width="4" height="3" rx="1"' + D + '/><rect x="10" y="6" width="4" height="3" rx="1"' + D + '/><rect x="16" y="10" width="4" height="3" rx="1"' + D + '/>'],
+      ['sinus', 'Sinüs dalgası', 'Sinüs dalgası. En saf ses.', '<path d="M2 12c2.2-6.5 4.8-6.5 7 0s4.8 6.5 7 0c1.3-3.8 2.8-5.2 6-4.5"/>'],
+      ['kulaklik', 'Kulaklık', 'Kulaklık. Dünyayla arana bir şarkı.', '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'],
+      ['disko', 'Disko topu', 'Disko topu. Yetmişlerin pistleri.', '<circle cx="12" cy="13" r="7"/><path d="M12 2v4M5 13h14M6.2 9.5h11.6M6.2 16.5h11.6M12 6c-2.5 2-2.5 12 0 14M12 6c2.5 2 2.5 12 0 14"/>'],
+      ['simsek', 'Şimşek', 'Şimşek. Elektrik, distorsiyon, gürültü.', '<path d="M13 2 5 13h6l-1 9 8-11h-6z"/>'],
+      ['igne', 'Çengelli iğne', 'Çengelli iğne. Punk, 1976.', '<path d="M5 19.5 18 6.5"/><path d="M7 21 19.5 8.5a2.1 2.1 0 0 0-3-3"/><circle cx="5" cy="19.5" r="1.6"/>'],
+      ['baris', 'Barış simgesi', 'Barış simgesi, 1958. Sonra bütün festivallerde.', '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 12l-6.4 6.4M12 12l6.4 6.4"/>'],
+      ['cicek', 'Çiçek', '1967, Sevgi Yazı. Saçlarda çiçekler.', '<circle cx="12" cy="5.8" r="2.3"/><circle cx="15" cy="8" r="2.3"/><circle cx="13.9" cy="11.6" r="2.3"/><circle cx="10.1" cy="11.6" r="2.3"/><circle cx="9" cy="8" r="2.3"/><circle cx="12" cy="9" r="1.1"' + D + '/><path d="M12 14v7M12 18c2-2 4-2 5-1.5-1 2-3 2.5-5 1.5"/>'],
+      ['kalp', 'Kalp', 'Bu şarkıyı sevdim.', '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>', 'beat'],
+      ['yildiz', 'Yıldız', 'Yıldız. Sahne ışığı senin.', '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>'],
+      ['tavsan', 'Beyaz tavşan', 'Beyaz tavşan. Takip ediyor musun?', '<path d="M9.5 10C8.5 6.5 8.5 2.5 10 2.5s1.5 3.5 1.2 7.2M12.8 9.7c-.3-3.7 0-7.2 1.5-7.2s1.5 4-.3 7.5"/><path d="M6 15.5a6 5 0 0 1 12 0c0 3-2.7 5-6 5s-6-2-6-5z"/><circle cx="10" cy="14.5" r=".8"' + D + '/>']
+    ];
+    var BY = {};
+    SYM.forEach(function (x) { BY[x[0]] = x; });
+    function svg(x) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + x[3] + '</svg>'; }
+
+    var wrap = $('slots'), picker = $('picker'), grid = $('pickerGrid'), cap = $('pickerCap');
+    if (!wrap || !picker) return;
+    var slots = wrap.querySelectorAll('i');
+    var chosen = load('ymfm.slots', [null, null, null]);
+    if (!chosen || chosen.length !== 3) chosen = [null, null, null];
+    var active = -1;
+
+    function paint(i, pop) {
+      var el = slots[i], x = BY[chosen[i]];
+      el.classList.remove('on', 'spin', 'beat');
+      el.innerHTML = x ? svg(x) : '';
+      if (x) { el.classList.add('on'); if (x[4]) el.classList.add(x[4]); }
+      el.setAttribute('aria-label', (i + 1) + '. simge yuvası' + (x ? ': ' + x[1] : ''));
+      if (pop) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    }
+    for (var i = 0; i < 3; i++) { if (chosen[i] && !BY[chosen[i]]) chosen[i] = null; paint(i); }
+
+    var built = false;
+    function build() {
+      if (built) return; built = true;
+      var html = '';
+      SYM.forEach(function (x) { html += '<button data-k="' + x[0] + '" aria-label="' + x[1] + '">' + svg(x) + '</button>'; });
+      grid.innerHTML = html;
+    }
+    function mark() {
+      var b = grid.querySelectorAll('button');
+      for (var j = 0; j < b.length; j++) b[j].classList.toggle('cur', b[j].getAttribute('data-k') === chosen[active]);
+    }
+    function open(i) {
+      build();
+      if (active >= 0) slots[active].classList.remove('pick');
+      active = i; slots[i].classList.add('pick');
+      $('pickerTitle').textContent = 'SİMGE SEÇ · ' + (i + 1) + '. YUVA';
+      var x = BY[chosen[i]];
+      cap.textContent = x ? x[2] : 'Müzik tarihinden bir simge seç.';
+      mark();
+      picker.classList.add('open');
+    }
+    function close() {
+      if (active >= 0) slots[active].classList.remove('pick');
+      active = -1; picker.classList.remove('open');
+    }
+    function choose(k) {
+      if (active < 0) return;
+      chosen[active] = k; store('ymfm.slots', chosen);
+      paint(active, true); slots[active].classList.add('pick');
+      var x = BY[k];
+      cap.textContent = x ? x[2] : 'Çizgiye döndü.';
+      mark();
+      if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+    }
+
+    var press = 0, longed = false;
+    function bindSlot(el, i) {
+      el.addEventListener('pointerdown', function () {
+        longed = false; clearTimeout(press);
+        press = setTimeout(function () {
+          if (!chosen[i]) return;
+          longed = true; chosen[i] = null; store('ymfm.slots', chosen); paint(i, true);
+          if (active === i) { cap.textContent = 'Çizgiye döndü.'; mark(); }
+          if (navigator.vibrate) { try { navigator.vibrate(14); } catch (e) {} }
+        }, 650);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function () { clearTimeout(press); }); });
+      el.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (longed) { longed = false; return; }
+        if (chosen[i]) paint(i, true);
+        if (active === i) close(); else open(i);
+      });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
+      el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    }
+    for (var s = 0; s < 3; s++) bindSlot(slots[s], s);
+
+    grid.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null;
+      if (b) choose(b.getAttribute('data-k'));
+    });
+    $('pickerClear').addEventListener('click', function () { choose(null); });
+    picker.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function () { if (active >= 0) close(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden && active >= 0) close(); });
+  })();
+
 
   /* native → web */
   window.YMFM = {
