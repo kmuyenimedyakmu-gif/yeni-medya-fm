@@ -156,6 +156,40 @@
   .screw::after{content:"";position:absolute;left:2px;right:2px;top:4.5px;height:1px;background:#9F907C}
   .screw::before{content:"";position:absolute;left:-13px;right:-13px;top:-13px;bottom:-13px}
   .motto{position:relative}
+
+  /* ---------- arka panel (YM — 01'e dokununca) ---------- */
+  .ym{position:relative}
+  .ym::before{content:"";position:absolute;left:-12px;right:-10px;top:-12px;bottom:-12px}
+  .radio.flipped .antenna{right:auto;left:38px;transform:scaleX(-1)}
+  .radio.flipped .body>:not(.back){visibility:hidden}
+  .back{display:none;position:absolute;left:11px;right:11px;top:11px;bottom:11px;z-index:3;flex-direction:column;overflow:hidden;
+    border-radius:24px;padding:14px 13px 11px;color:#F3E6D3;
+    background:linear-gradient(180deg,#3D312B,#2A231F);box-shadow:inset 0 2px 0 rgba(255,255,255,.06),inset 0 -3px 0 rgba(0,0,0,.25)}
+  .radio.flipped .back{display:flex}
+  .back-top{display:flex;justify-content:space-between;align-items:center;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.14em;color:#B7A792}
+  .back-flip{border:none;background:rgba(255,255,255,.09);color:#F3E6D3;font:inherit;padding:7px 11px;border-radius:999px;cursor:pointer}
+  .back-flip:active{background:rgba(255,255,255,.16)}
+  .rack{position:relative;flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:9px;margin-top:12px;touch-action:none}
+  .mod{display:flex;flex-direction:column;justify-content:space-between;border-radius:14px;padding:9px 10px 7px;
+    background:linear-gradient(#4A3D35,#40352E);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 0 rgba(0,0,0,.25)}
+  .mod-h{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;padding:2px 0}
+  .mod-h b{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.12em;font-weight:700}
+  .mod-h small{font-family:'Space Mono',monospace;font-size:8.5px;letter-spacing:.06em;color:var(--lime)}
+  .jacks{display:flex;gap:8px;margin-top:6px}
+  .jack{display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 2px;font-family:'Space Mono',monospace;font-size:7.5px;letter-spacing:.1em;color:#A89884}
+  .jack i{width:24px;height:24px;border-radius:50%;transition:box-shadow .15s;
+    background:radial-gradient(circle,#0E0B0A 0 34%,#6F6A66 37%,#D8D3CC 54%,#8F8A84 72%,#5E5955 100%)}
+  .jack.sel i{box-shadow:0 0 0 3px rgba(195,240,106,.6)}
+  .jack.no i{animation:nojack .3s}
+  @keyframes nojack{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+  .cables{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
+  .sticker{margin-top:9px;text-align:center;font-family:'Space Mono',monospace;font-size:8.5px;letter-spacing:.14em;color:#8E7F6E;transition:color .4s}
+  .sticker.hey{color:#FFFFFF}
+  .rabbit{position:absolute;left:-50px;bottom:26px;width:38px;opacity:0;pointer-events:none;z-index:4}
+  .rabbit.go{animation:hopx 3.4s linear forwards}
+  .rabbit.go svg{animation:hopy .34s ease-in-out infinite alternate}
+  @keyframes hopx{0%{left:-50px;opacity:1}92%{opacity:1}100%{left:105%;opacity:0}}
+  @keyframes hopy{from{transform:translateY(0)}to{transform:translateY(-12px)}}
   .motto .screw{transition:transform .22s cubic-bezier(.3,1.5,.5,1),box-shadow .22s;touch-action:manipulation}
   .motto .screw.loose{box-shadow:0 2px 2px rgba(80,55,30,.25)}
   .motto .plate{display:inline-block;transform-origin:8% 50%;transition:transform .55s cubic-bezier(.3,1.5,.5,1),opacity .4s}
@@ -364,7 +398,7 @@
     <div class="body">
       <button class="side-tab" id="nowBtn" aria-label="Çalan parça hakkında bilgi" aria-haspopup="dialog"></button>
       <div class="face">
-        <div class="face-top"><span>YM — 01</span><span class="face-right"><span class="dashes"><i></i><i></i><i></i></span><button class="sleep-btn" id="sleepBtn" aria-label="Uyku zamanlayıcısı"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="sleepLeft"></span></button></span></div>
+        <div class="face-top"><span class="ym" id="ymTag">YM — 01</span><span class="face-right"><span class="dashes"><i></i><i></i><i></i></span><button class="sleep-btn" id="sleepBtn" aria-label="Uyku zamanlayıcısı"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="sleepLeft"></span></button></span></div>
         <div class="grille" id="grille" aria-hidden="true"><img class="g-art" id="gArt" alt=""></div>
 
         <div class="brand-row">
@@ -427,6 +461,21 @@
           <ul id="favList" hidden></ul>
           <div class="empty" id="favEmpty" hidden>Henüz sevdiğin bir şarkı yok. Son çalanlarda bir şarkının kalbine dokun, buraya eklensin.</div>
         </div></div>
+      </div>
+
+      <div class="back" id="backPanel" aria-hidden="true">
+        <div class="back-top"><span>YM — 01 · ARKA</span><button class="back-flip" id="backFlip">ÖNE DÖN</button></div>
+        <div class="rack" id="rack">
+          <svg class="cables" id="cables"></svg>
+          <div class="mod" data-m="osc"><div class="mod-h"><b>OSİLATÖR</b><small></small></div><div class="jacks"><span class="jack" data-j="osc.out"><i></i>ÇIKIŞ</span></div></div>
+          <div class="mod" data-m="anten"><div class="mod-h"><b>ANTEN</b><small></small></div><div class="jacks"><span class="jack" data-j="anten.out"><i></i>ÇIKIŞ</span></div></div>
+          <div class="mod" data-m="lfo"><div class="mod-h"><b>LFO</b><small></small></div><div class="jacks"><span class="jack" data-j="lfo.out"><i></i>ÇIKIŞ</span></div></div>
+          <div class="mod" data-m="filtre"><div class="mod-h"><b>FİLTRE</b><small></small></div><div class="jacks"><span class="jack" data-j="filtre.in"><i></i>GİRİŞ</span><span class="jack" data-j="filtre.mod"><i></i>MOD</span><span class="jack" data-j="filtre.out"><i></i>ÇIKIŞ</span></div></div>
+          <div class="mod" data-m="yanki"><div class="mod-h"><b>YANKI</b><small></small></div><div class="jacks"><span class="jack" data-j="yanki.in"><i></i>GİRİŞ</span><span class="jack" data-j="yanki.out"><i></i>ÇIKIŞ</span></div></div>
+          <div class="mod" data-m="hoparlor"><div class="mod-h"><b>HOPARLÖR</b><small></small></div><div class="jacks"><span class="jack" data-j="hoparlor.in"><i></i>GİRİŞ</span></div></div>
+        </div>
+        <div class="sticker" id="sticker">YENİ MEDYA FM · MODEL YM — 01 · KARAMAN</div>
+        <div class="rabbit" id="rabbit"><svg viewBox="0 0 40 32"><g fill="#FFFFFF"><ellipse cx="17" cy="21" rx="11" ry="8"/><circle cx="28" cy="14" r="5.5"/><ellipse cx="27" cy="5" rx="1.8" ry="6" transform="rotate(-12 27 5)"/><ellipse cx="31" cy="5.5" rx="1.8" ry="6" transform="rotate(10 31 5.5)"/><circle cx="6" cy="19" r="3"/><ellipse cx="21" cy="28" rx="4" ry="2"/></g><circle cx="30" cy="13" r="1" fill="#2B2521"/></svg></div>
       </div>
     </div>
   </section>
@@ -1414,8 +1463,9 @@
 
   /* ---------- gizli oyunların ortak ses bağlamı (kullanılmayınca askıya alınır) ---------- */
   var sfx = (function () {
-    var ctx = null, idle = 0;
+    var ctx = null, idle = 0, holding = false;
     return {
+      hold: function (h) { holding = h; if (!h) this.rest(); },
       get: function () {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
@@ -1427,7 +1477,7 @@
       },
       rest: function () {
         clearTimeout(idle);
-        idle = setTimeout(function () { try { ctx && ctx.suspend(); } catch (e) {} }, 1500);
+        idle = setTimeout(function () { try { if (ctx && !holding) ctx.suspend(); } catch (e) {} }, 1500);
       }
     };
   })();
@@ -1567,6 +1617,248 @@
         }
       });
     });
+  })();
+
+  /* ---------- YM — 01: radyo arkasını döner, kablolu küçük bir synth ---------- */
+  (function () {
+    var tag = $('ymTag'), radio = document.querySelector('.radio'), back = $('backPanel');
+    var rack = $('rack'), svg = $('cables');
+    if (!tag || !radio || !back) return;
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var MODES = {
+      osc: ['KARE', 'TESTERE', 'ÜÇGEN'], anten: ['HAFİF', 'SERT'], lfo: ['YAVAŞ', 'HIZLI'],
+      filtre: ['KOYU', 'AÇIK', 'PARLAK'], yanki: ['KISA', 'UZUN'], hoparlor: ['KISIK', 'AÇIK']
+    };
+    var COLORS = ['#C3F06A', '#FFD45E', '#6FD3F5', '#FF8A7A', '#F4EDE2'];
+    var saved = load('ymfm.patch', null) || {};
+    var cables = Array.isArray(saved.c) ? saved.c : [];       // [[çıkış, giriş], ...]
+    var modes = saved.m || {};
+    var flipped = false, busy = false, N = null, seq = 0, shown = false;
+    var jacks = {};
+    Array.prototype.forEach.call(rack.querySelectorAll('.jack'), function (j) { jacks[j.getAttribute('data-j')] = j; });
+
+    function save() { store('ymfm.patch', { c: cables, m: modes }); }
+    function mode(m) { return (modes[m] || 0) % MODES[m].length; }
+    function isOut(id) { return /\.out$/.test(id); }
+
+    /* ---- ses ---- */
+    var SCALE = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22], step = 4;
+    function build() {
+      var ctx = sfx.get();
+      if (!ctx) return;
+      try {
+        sfx.hold(true);
+        var g = function (v) { var n = ctx.createGain(); n.gain.value = v; return n; };
+        N = { ctx: ctx };
+        N.osc = ctx.createOscillator(); N.env = g(0); N.oOut = g(0.5);
+        N.osc.connect(N.env); N.env.connect(N.oOut); N.osc.start();
+        var len = ctx.sampleRate, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0), pop = 0;
+        for (var i = 0; i < len; i++) {
+          if (Math.random() < 0.0012) pop = 1;
+          pop *= 0.985;
+          d[i] = (Math.random() * 2 - 1) * (0.4 + 0.6 * Math.random()) * 0.6 + (Math.random() * 2 - 1) * pop;
+        }
+        N.noise = ctx.createBufferSource(); N.noise.buffer = buf; N.noise.loop = true; N.nOut = g(0.3);
+        N.noise.connect(N.nOut); N.noise.start();
+        N.lfo = ctx.createOscillator(); N.lOut = g(1); N.lfo.connect(N.lOut); N.lfo.start();
+        N.fIn = g(1); N.filt = ctx.createBiquadFilter(); N.filt.type = 'lowpass'; N.filt.Q.value = 9; N.fOut = g(1);
+        N.fIn.connect(N.filt); N.filt.connect(N.fOut);
+        N.fMod = g(700); N.fMod.connect(N.filt.frequency);
+        N.eIn = g(1); N.eOut = g(1); N.delay = ctx.createDelay(1); N.fb = g(0.45); N.wet = g(0.6);
+        N.eIn.connect(N.eOut); N.eIn.connect(N.delay); N.delay.connect(N.fb); N.fb.connect(N.delay); N.delay.connect(N.wet); N.wet.connect(N.eOut);
+        N.sIn = g(0.14); N.comp = ctx.createDynamicsCompressor(); N.sIn.connect(N.comp); N.comp.connect(ctx.destination);
+        N.port = {
+          'osc.out': N.oOut, 'anten.out': N.nOut, 'lfo.out': N.lOut, 'filtre.in': N.fIn, 'filtre.mod': N.fMod,
+          'filtre.out': N.fOut, 'yanki.in': N.eIn, 'yanki.out': N.eOut, 'hoparlor.in': N.sIn
+        };
+        for (var m in MODES) apply(m);
+        cables.forEach(function (c) { plug(c, true); });
+        seq = setInterval(tickSeq, 160);
+      } catch (e) { N = null; }
+    }
+    function teardown() {
+      clearInterval(seq); seq = 0;
+      if (N) {
+        try { N.osc.stop(); N.noise.stop(); N.lfo.stop(); } catch (e) {}
+        try { N.sIn.disconnect(); N.comp.disconnect(); } catch (e) {}
+        N = null;
+      }
+      sfx.hold(false);
+    }
+    function tickSeq() {
+      if (!N) return;
+      var t = N.ctx.currentTime;
+      if (Math.random() < 0.18) return;               // ara sıra sus
+      step = Math.max(0, Math.min(SCALE.length - 1, step + Math.round(Math.random() * 4 - 2)));
+      N.osc.frequency.setValueAtTime(220 * Math.pow(2, SCALE[step] / 12), t);
+      N.env.gain.cancelScheduledValues(t);
+      N.env.gain.setValueAtTime(0.0001, t);
+      N.env.gain.exponentialRampToValueAtTime(1, t + 0.006);
+      N.env.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+    }
+    function apply(m) {
+      var k = mode(m);
+      var mod = rack.querySelector('.mod[data-m="' + m + '"] small');
+      if (mod) mod.textContent = MODES[m][k];
+      if (!N) return;
+      var t = N.ctx.currentTime;
+      if (m === 'osc') N.osc.type = ['square', 'sawtooth', 'triangle'][k];
+      if (m === 'anten') N.nOut.gain.setTargetAtTime([0.3, 0.7][k], t, 0.05);
+      if (m === 'lfo') N.lfo.frequency.setTargetAtTime([1.2, 6][k], t, 0.05);
+      if (m === 'filtre') N.filt.frequency.setTargetAtTime([500, 1300, 3000][k], t, 0.05);
+      if (m === 'yanki') N.delay.delayTime.setTargetAtTime([0.16, 0.36][k], t, 0.05);
+      if (m === 'hoparlor') N.sIn.gain.setTargetAtTime([0.1, 0.2][k], t, 0.05);
+    }
+    function plug(c, on) {
+      if (!N) return;
+      try { if (on) N.port[c[0]].connect(N.port[c[1]]); else N.port[c[0]].disconnect(N.port[c[1]]); } catch (e) {}
+    }
+
+    /* ---- kablolar ---- */
+    function centre(id) {
+      var r = jacks[id].querySelector('i').getBoundingClientRect(), b = rack.getBoundingClientRect();
+      return [r.left + r.width / 2 - b.left, r.top + r.height / 2 - b.top];
+    }
+    function path(a, b) {
+      var sag = 26 + Math.abs(b[0] - a[0]) * 0.22 + Math.abs(b[1] - a[1]) * 0.1;
+      return 'M' + a[0] + ' ' + a[1] + ' C' + a[0] + ' ' + (a[1] + sag) + ' ' + b[0] + ' ' + (b[1] + sag) + ' ' + b[0] + ' ' + b[1];
+    }
+    function cableSvg(a, b, col) {
+      var d = path(a, b);
+      return '<path d="' + d + '" stroke="rgba(0,0,0,.35)" stroke-width="7" fill="none" stroke-linecap="round" transform="translate(0 2)"/>' +
+        '<path d="' + d + '" stroke="' + col + '" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="7" fill="' + col + '"/><circle cx="' + b[0] + '" cy="' + b[1] + '" r="7" fill="' + col + '"/>';
+    }
+    var temp = null;
+    function draw() {
+      if (!flipped) return;
+      var h = '';
+      cables.forEach(function (c, i) { h += cableSvg(centre(c[0]), centre(c[1]), COLORS[i % COLORS.length]); });
+      if (temp) h += cableSvg(centre(temp.from), temp.to, COLORS[cables.length % COLORS.length]);
+      svg.innerHTML = h;
+    }
+    function cableAt(id) {
+      for (var i = 0; i < cables.length; i++) if (cables[i][0] === id || cables[i][1] === id) return i;
+      return -1;
+    }
+    function unplug(i) { plug(cables[i], false); cables.splice(i, 1); }
+    function nope(j) { j.classList.remove('no'); void j.offsetWidth; j.classList.add('no'); if (navigator.vibrate) { try { navigator.vibrate([8, 40, 8]); } catch (e) {} } }
+    function link(a, b) {
+      if (isOut(a) === isOut(b) || a.split('.')[0] === b.split('.')[0]) { nope(jacks[b]); return; }
+      var c = isOut(a) ? [a, b] : [b, a];
+      var i;
+      while ((i = cableAt(c[0])) >= 0) unplug(i);
+      while ((i = cableAt(c[1])) >= 0) unplug(i);
+      cables.push(c); plug(c, true);
+      if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
+      save(); secret();
+    }
+
+    var sel = null, drag = null;
+    function setSel(j) { if (sel) sel.classList.remove('sel'); sel = j; if (j) j.classList.add('sel'); }
+    rack.addEventListener('pointerdown', function (e) {
+      var h = e.target.closest('.mod-h');
+      if (h) {
+        var m = h.parentNode.getAttribute('data-m');
+        modes[m] = (mode(m) + 1) % MODES[m].length; apply(m); save();
+        if (navigator.vibrate) { try { navigator.vibrate(6); } catch (err) {} }
+        return;
+      }
+      var j = e.target.closest('.jack');
+      if (!j) return;
+      e.preventDefault();
+      var id = j.getAttribute('data-j'), i = cableAt(id), from = id;
+      if (i >= 0 && !sel) {                       // takılı fişi çek: kablonun öbür ucu elde kalır
+        var c = cables[i]; from = c[0] === id ? c[1] : c[0];
+        unplug(i); save();
+      }
+      drag = { from: from, start: id, x: e.clientX, y: e.clientY, moved: false, pulled: i >= 0 && !sel };
+      try { rack.setPointerCapture(e.pointerId); } catch (err) {}
+      if (drag.pulled) { temp = { from: from, to: centre(id) }; draw(); }
+    });
+    rack.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 8) drag.moved = true;
+      if (!drag.moved && !drag.pulled) return;
+      var b = rack.getBoundingClientRect();
+      temp = { from: drag.from, to: [e.clientX - b.left, e.clientY - b.top] };
+      draw();
+    });
+    function end(e) {
+      if (!drag) return;
+      var d = drag; drag = null; temp = null;
+      var t = document.elementFromPoint(e.clientX, e.clientY);
+      t = t && t.closest ? t.closest('.jack') : null;
+      var tid = t && rack.contains(t) ? t.getAttribute('data-j') : null;
+      if (d.moved) {
+        if (tid && tid !== d.from) link(d.from, tid);
+        setSel(null);
+      } else if (d.pulled) {
+        setSel(null);                             // dokunup çekildi: kablo söküldü
+      } else if (sel && sel.getAttribute('data-j') !== d.start) {
+        link(sel.getAttribute('data-j'), d.start); setSel(null);
+      } else if (sel) {
+        setSel(null);
+      } else {
+        setSel(jacks[d.start]);
+      }
+      draw();
+    }
+    rack.addEventListener('pointerup', end);
+    rack.addEventListener('pointercancel', function () { drag = null; temp = null; draw(); });
+
+    /* ---- gizli bağlantı: anten → filtre → yankı → hoparlör, LFO filtreyi oynatırken ---- */
+    function has(a, b) { return cables.some(function (c) { return c[0] === a && c[1] === b; }); }
+    function secret() {
+      if (shown || !(has('anten.out', 'filtre.in') && has('filtre.out', 'yanki.in') && has('yanki.out', 'hoparlor.in') && has('lfo.out', 'filtre.mod'))) return;
+      shown = true;
+      var rb = $('rabbit'), st = $('sticker'), old = st.textContent;
+      rb.classList.remove('go'); void rb.offsetWidth; rb.classList.add('go');
+      st.textContent = 'TAVŞAN DELİĞİNE HOŞ GELDİN.'; st.classList.add('hey');
+      if (N) {
+        var t = N.ctx.currentTime;
+        [0, 7, 12, 19, 24].forEach(function (s, k) {
+          var o = N.ctx.createOscillator(), v = N.ctx.createGain();
+          o.type = 'triangle'; o.frequency.value = 440 * Math.pow(2, s / 12);
+          v.gain.setValueAtTime(0.0001, t + k * 0.12);
+          v.gain.exponentialRampToValueAtTime(0.5, t + k * 0.12 + 0.01);
+          v.gain.exponentialRampToValueAtTime(0.0001, t + k * 0.12 + 0.3);
+          o.connect(v); v.connect(N.sIn); o.start(t + k * 0.12); o.stop(t + k * 0.12 + 0.32);
+        });
+      }
+      if (navigator.vibrate) { try { navigator.vibrate([15, 60, 15, 60, 30]); } catch (e) {} }
+      setTimeout(function () { st.textContent = old; st.classList.remove('hey'); }, 4500);
+    }
+
+    /* ---- dönme ---- */
+    function set(b) {
+      flipped = b;
+      radio.classList.toggle('flipped', b);
+      back.setAttribute('aria-hidden', b ? 'false' : 'true');
+      setSel(null);
+      if (b) { shown = false; build(); } else { teardown(); svg.innerHTML = ''; }
+    }
+    function flip(b) {
+      if (busy || b === flipped) return;
+      if (calm) { set(b); draw(); return; }
+      busy = true;
+      radio.style.transition = 'transform .2s ease-in';
+      radio.style.transform = 'perspective(1400px) rotateY(' + (b ? 90 : -90) + 'deg)';
+      setTimeout(function () {
+        set(b);
+        radio.style.transition = 'none';
+        radio.style.transform = 'perspective(1400px) rotateY(' + (b ? -90 : 90) + 'deg)';
+        void radio.offsetWidth;
+        radio.style.transition = 'transform .34s cubic-bezier(.2,1.25,.4,1)';
+        radio.style.transform = 'perspective(1400px) rotateY(0deg)';
+        setTimeout(function () { radio.style.transition = ''; radio.style.transform = ''; busy = false; draw(); }, 360);
+      }, 200);
+    }
+    for (var m in MODES) apply(m);
+    tag.addEventListener('click', function () { flip(true); });
+    $('backFlip').addEventListener('click', function () { flip(false); });
+    window.addEventListener('resize', draw);
+    document.addEventListener('visibilitychange', function () { if (document.hidden && flipped) set(false); });
   })();
 
   /* native → web */
