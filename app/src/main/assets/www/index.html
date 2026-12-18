@@ -120,6 +120,11 @@
   .walk .deck-top{color:#BFD3D9}
   .walk .deck-top button{background:#BFD3D9}
   .walk .deck-now span{color:#BFD3D9}
+  .walk-art{position:absolute;inset:-30px;z-index:0;background:center/cover no-repeat;filter:blur(22px) saturate(1.2);opacity:0;transition:opacity .5s;pointer-events:none}
+  .walk-art.on{opacity:.3}
+  .walk>:not(.walk-art){position:relative;z-index:1}
+  .walk-thumb{flex:none;width:30px;height:30px;border-radius:5px;background:#F65A4A center/cover no-repeat;display:none;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+  .walk-thumb.on{display:block}
   .walk-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:26px 0 8px}
   .wp{position:relative;height:100%;max-height:390px;aspect-ratio:.66}
   .wp-body{position:absolute;inset:0;z-index:1;border-radius:20px;
@@ -137,36 +142,42 @@
   .wp-jack::after{content:"";position:absolute;left:6px;bottom:7px;width:3px;height:30px;border-radius:2px;background:#1B1715;transform:rotate(16deg);transform-origin:50% 100%}
   .wp-wheel{position:absolute;right:-6px;top:56%;width:8px;height:38px;border-radius:3px;z-index:0;
     background:repeating-linear-gradient(180deg,#5C534C 0 2px,#8C8177 2px 4px)}
-  .wp-bay{position:absolute;left:8%;right:8%;top:7%;aspect-ratio:1.58;border-radius:11px;cursor:pointer;
+  .wp-bay{position:absolute;left:15%;right:15%;top:4%;aspect-ratio:.64;border-radius:11px;cursor:pointer;
     background:#171311;box-shadow:inset 0 2px 6px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.6);perspective:520px}
-  .cas{position:absolute;left:6%;right:6%;top:8%;bottom:8%;border-radius:6px;
+  .cas{position:absolute;left:7%;right:7%;top:5%;bottom:5%;border-radius:6px;
     background:linear-gradient(#423C37,#2B2622);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-  .cas::after{content:"";position:absolute;left:28%;right:28%;bottom:0;height:13%;border-radius:4px 4px 0 0;background:rgba(0,0,0,.35)}
-  .cas-label{position:absolute;left:6%;right:6%;top:7%;height:38%;border-radius:3px;padding:4px 7px 0;overflow:hidden;
-    background:linear-gradient(180deg,#F65A4A 0 18%,#F5ECDF 18%);color:#2C4C8C;
+  .cas-gate{position:absolute;right:0;top:34%;bottom:34%;width:10%;border-radius:4px 0 0 4px;background:rgba(0,0,0,.4);overflow:hidden}
+  .cas-tape{position:absolute;right:22%;top:0;bottom:0;width:28%;background:repeating-linear-gradient(180deg,#5A3727 0 4px,#3A2219 4px 8px)}
+  .cas-label{position:absolute;left:7%;right:14%;top:4%;height:17%;border-radius:3px;overflow:hidden;display:flex;gap:6px;align-items:center;
+    padding:0 6px 0 0;background:linear-gradient(90deg,#F65A4A 0 5px,#F5ECDF 5px);color:#2C4C8C;
     font-family:"Comic Sans MS","Segoe Print","Bradley Hand","Chalkboard SE",cursive}
-  .cas-label b{display:block;margin-top:9%;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:rotate(-1.5deg)}
-  .cas-label small{display:block;font-size:9px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cas-win{position:absolute;left:17%;right:17%;top:52%;height:30%;border-radius:999px;overflow:hidden;isolation:isolate;
+  .cas-art{flex:none;height:84%;aspect-ratio:1;margin-left:9px;border-radius:2px;background:#F65A4A center/cover no-repeat;
+    display:grid;place-items:center;color:#FFF3E6;font:700 10px 'Space Mono',monospace;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+  .cas-art.art{font-size:0}
+  .cas-txt{min-width:0;flex:1}
+  .cas-label b{display:block;font-size:10.5px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cas-label small{display:block;font-size:8.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cas-win{position:absolute;left:24%;right:30%;top:25%;bottom:9%;border-radius:999px;overflow:hidden;isolation:isolate;
     background:rgba(210,200,185,.16);box-shadow:inset 0 0 0 2px rgba(0,0,0,.45)}
-  .reel{position:absolute;top:12%;height:76%;aspect-ratio:1;border-radius:50%;will-change:transform;
-    background:radial-gradient(circle,#2B2622 0 20%,transparent 21%),repeating-conic-gradient(#F2EFEA 0 30deg,#A9A39B 30deg 60deg)}
+  .reel{position:absolute;left:12%;width:76%;aspect-ratio:1;border-radius:50%;will-change:transform;
+    background:radial-gradient(circle,#1D1916 0 17%,#F2EFEA 18% 27%,transparent 28%),repeating-conic-gradient(#F2EFEA 0 18deg,#4A423C 18deg 60deg)}
   .reel::before{content:"";position:absolute;border-radius:50%;background:#4B2F22;z-index:-1}
-  #reelL{left:10%}#reelL::before{inset:-62%}
-  #reelR{right:10%}#reelR::before{inset:-22%}
+  .reel::after{content:"";position:absolute;left:44%;top:3%;width:12%;height:12%;border-radius:50%;background:#F65A4A}
+  #reelL{top:5%}#reelL::before{inset:-48%}
+  #reelR{bottom:5%}#reelR::before{inset:-18%}
   .wp-door{position:absolute;inset:0;border-radius:11px;transform-origin:0 50%;transition:transform .45s cubic-bezier(.3,1.3,.5,1);
     background:linear-gradient(130deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 38%,rgba(255,255,255,.03) 62%,rgba(255,255,255,.18));
     box-shadow:inset 0 0 0 2.5px rgba(232,227,218,.95),0 0 0 1px rgba(0,0,0,.15)}
-  .wp-door::after{content:"";position:absolute;right:-4px;top:40%;width:7px;height:20%;border-radius:0 3px 3px 0;background:#D8D1C4}
+  .wp-door::after{content:"";position:absolute;right:-4px;top:44%;width:7px;height:12%;border-radius:0 3px 3px 0;background:#D8D1C4}
   .wp-bay.open .wp-door{transform:rotateY(-72deg)}
-  .wp-lower{position:absolute;left:8%;right:8%;top:49%;bottom:6%;display:flex;flex-direction:column;justify-content:space-between}
-  .wp-name{font-family:'Space Mono',monospace;font-weight:700;color:#2B2521;font-size:22px;letter-spacing:.02em;line-height:1}
+  .wp-lower{position:absolute;left:9%;right:9%;top:79%;bottom:4%;display:flex;flex-direction:column;justify-content:space-between}
+  .wp-name{font-family:'Space Mono',monospace;font-weight:700;color:#2B2521;font-size:17px;letter-spacing:.02em;line-height:1}
   .wp-name small{display:block;margin-top:4px;font-size:8.5px;letter-spacing:.2em;color:#6F655A}
   .wp-row{display:flex;justify-content:space-between;align-items:center}
   .wp-lamp{width:7px;height:7px;border-radius:50%;background:#7A3A2E;transition:background .3s,box-shadow .3s}
   .wp-lamp.on{background:#FF5A45;box-shadow:0 0 7px rgba(255,90,69,.9)}
   .wp-tag{font-family:'Space Mono',monospace;font-size:8px;font-weight:700;letter-spacing:.16em;color:#8E8275}
-  .wp-stripe{height:22%;border-radius:8px;background:repeating-linear-gradient(180deg,#F65A4A 0 3px,transparent 3px 7px);opacity:.85}
+  .wp-stripe{height:16%;border-radius:8px;background:repeating-linear-gradient(180deg,#F65A4A 0 3px,transparent 3px 7px);opacity:.85}
   @media (prefers-reduced-motion:reduce){.wp-door{transition:none}.radio.walking .walk{animation:none}}
 
   .face{background:var(--face);border-radius:24px;padding:16px 17px 13px;
@@ -545,6 +556,7 @@
       <button class="side-tab deck-tab" id="deckBtn" aria-label="Pikap görünümü"></button>
       <button class="side-tab walk-tab" id="walkBtn" aria-label="Kasetçalar görünümü"></button>
       <div class="walk" id="walk" aria-hidden="true" aria-label="Kasetçalar">
+        <div class="walk-art" id="walkArt"></div>
         <div class="deck-top"><span>YM — CEP · STEREO</span><button id="walkBack">RADYOYA DÖN</button></div>
         <div class="walk-stage">
           <div class="wp">
@@ -559,20 +571,20 @@
             <div class="wp-body">
               <div class="wp-bay open" id="wpBay" role="button" tabindex="0" aria-label="Kasetin kapağını aç ya da kapat">
                 <div class="cas">
-                  <div class="cas-label"><b id="casTitle">Yeni Medya FM</b><small id="casSide">A yüzü · Online Radyo</small></div>
+                  <div class="cas-label"><span class="cas-art" id="casArt">YM</span><span class="cas-txt"><b id="casTitle">Yeni Medya FM</b><small id="casSide">A yüzü · Online Radyo</small></span></div>
                   <div class="cas-win"><i class="reel" id="reelL"></i><i class="reel" id="reelR"></i></div>
+                  <div class="cas-gate"><i class="cas-tape" id="casTape"></i></div>
                 </div>
                 <div class="wp-door"></div>
               </div>
               <div class="wp-lower">
                 <div class="wp-row"><span class="wp-name">YM<small>CEP STEREO</small></span><span class="wp-lamp" id="wpLamp"></span></div>
-                <div class="wp-row"><span class="wp-tag">A · B</span><span class="wp-tag">◀ SES ▶</span></div>
                 <div class="wp-stripe"></div>
               </div>
             </div>
           </div>
         </div>
-        <div class="deck-foot"><span class="deck-lamp" id="walkLamp"></span><div class="deck-now" id="walkNow"><span>KASET HAZIR</span>Yeni Medya FM</div></div>
+        <div class="deck-foot"><span class="deck-lamp" id="walkLamp"></span><span class="walk-thumb" id="walkThumb"></span><div class="deck-now" id="walkNow"><span>KASET HAZIR</span>Yeni Medya FM</div></div>
       </div>
       <div class="deck" id="deck" aria-hidden="true" aria-label="Pikap">
         <div class="deck-top"><span>YM — LP · STEREO</span><button id="deckBack">RADYOYA DÖN</button></div>
@@ -2343,7 +2355,7 @@
     var radio = document.querySelector('.radio'), walk = $('walk'), keys = $('wpKeys'), bay = $('wpBay');
     if (!walk || !keys) return;
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var reelL = $('reelL'), reelR = $('reelR');
+    var reelL = $('reelL'), reelR = $('reelR'), tape = $('casTape'), tapeY = 0, lastArt = null;
     var open = false, ang = 0, spd = 0, last = 0, raf = 0, wind = 0, windT = 0, buf = null;
     function live() { return state === 'playing' || state === 'loading'; }
     function key(k) { return keys.querySelector('[data-k="' + k + '"]'); }
@@ -2392,12 +2404,14 @@
       raf = 0;
       if (!open || document.hidden) return;
       var dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
-      var target = wind ? wind * 900 : (state === 'playing' ? 110 : (state === 'loading' ? 35 : 0));
+      var target = wind ? wind * 900 : (state === 'playing' ? 170 : (state === 'loading' ? 45 : 0));
       spd += (target - spd) * Math.min(1, dt * (wind ? 6 : 2.2));
       if (target === 0 && Math.abs(spd) < 1.5) spd = 0;
       ang = (ang + spd * dt) % 360;
       var tr = 'rotate(' + ang.toFixed(1) + 'deg)';
       reelL.style.transform = tr; reelR.style.transform = tr;
+      tapeY = (tapeY + spd * dt * 0.12) % 8;
+      tape.style.backgroundPosition = '0 ' + tapeY.toFixed(1) + 'px';
       if (spd || target) raf = requestAnimationFrame(frame);
       else last = 0;
     }
@@ -2409,6 +2423,15 @@
       $('wpLamp').classList.toggle('on', live());
     }
     function paintInfo() {
+      var u = current.art || '';
+      if (u !== lastArt) {
+        lastArt = u;
+        var bg = u ? 'url("' + u.replace(/"/g, '%22') + '")' : '';
+        ['casArt', 'walkArt', 'walkThumb'].forEach(function (id) { $(id).style.backgroundImage = bg; });
+        $('casArt').classList.toggle('art', !!u);
+        $('walkArt').classList.toggle('on', !!u);
+        $('walkThumb').classList.toggle('on', !!u);
+      }
       $('casTitle').textContent = lastRaw ? current.title : 'Yeni Medya FM';
       $('casSide').textContent = 'A yüzü · ' + (lastRaw ? current.artist : 'Online Radyo');
       $('walkNow').innerHTML = '<span>' + (live() ? 'ŞİMDİ ÇALIYOR' : 'ÇAL TUŞUNA BAS') + '</span>';
