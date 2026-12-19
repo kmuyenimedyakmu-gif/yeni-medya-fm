@@ -1043,14 +1043,32 @@
     svg.innerHTML = html;
   })();
 
+  /* iPhone ve iPad'de Safari sitenin ses düzeyini değiştirmesine izin vermez, ses telefonun tuşlarıyla ayarlanır.
+     Orada düğme yalnızca sıfıra inince sesi kapatır, sıfırın üstünde sesi açar. */
+  var fixedVol = !native && (function () {
+    var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) return true;
+    try { var t = document.createElement('audio'); t.volume = 0.5; return Math.abs(t.volume - 0.5) > 0.01; } catch (e) { return false; }
+  })();
+  var volHint = false;
+  function applyVol() {
+    if (!audio) return;
+    if (fixedVol) audio.muted = volume === 0;
+    else audio.volume = volume / 100;
+  }
   function setVolume(v, silent) {
+    var before = volume;
     volume = Math.max(0, Math.min(100, Math.round(v)));
     $('vol').textContent = volume;
     $('knobCap').style.transform = 'rotate(' + (-135 + volume * 2.7) + 'deg)';
     $('knob').setAttribute('aria-valuenow', volume);
     if (native) { try { native.setVolume(volume / 100); } catch (e) {} }
-    else if (audio) audio.volume = volume / 100;
+    else applyVol();
     if (!silent) store('ymfm.vol', volume);
+    if (fixedVol && !silent && !volHint && volume !== before) {
+      volHint = true;
+      toast('Bu cihazda sesi telefonun tuşları ayarlar, düğme sıfırda sesi kapatır');
+    }
   }
 
   (function knobDrag() {
@@ -1103,7 +1121,7 @@
       audio.addEventListener('waiting', function () { setState('loading'); });
       audio.addEventListener('error', function () { if (state !== 'idle') setState('error'); });
     }
-    audio.volume = volume / 100;
+    applyVol();
     audio.src = STREAM + '?t=' + Date.now();
     setState('loading');
     audio.play().catch(function () { setState('error'); });
@@ -1410,11 +1428,12 @@
     sleepTimer = setInterval(function () {
       renderSleep();
       // Tarayıcıda zamanlayıcıyı sayfa yürütür; Android uygulamasında servis yürütür, sayfa yalnızca gösterir.
-      if (!native && !sleepFading && sleepEnd - Date.now() <= 8000) browserSleepFade();
+      if (!native && !sleepFading && sleepEnd - Date.now() <= (fixedVol ? 0 : 8000)) browserSleepFade();
     }, 1000);
   }
   function browserSleepFade() {
     sleepFading = true;
+    if (fixedVol) { pause(); toast('İyi uykular, radyo kapandı'); return; } // sesi yavaşça kısamadığımız cihazda süre dolunca durdur
     var steps = 40, i = 0, base = volume / 100;
     var f = setInterval(function () {
       i++;
@@ -1434,7 +1453,7 @@
       try { native.setSleep(min); } catch (e) {}
     } else {
       sleepFading = false;
-      if (audio) audio.volume = volume / 100;
+      applyVol();
       sleepEnd = min > 0 ? Date.now() + min * 60000 : 0;
       if (min > 0 && state !== 'playing' && state !== 'loading') play();
     }
